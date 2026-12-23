@@ -1,0 +1,1665 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>PromptCraft - 초세분화 AI 프롬프트 태그 조합기</title>
+  <style>
+    :root {
+      --bg-body: #0b101b;
+      --bg-header: #0f172a;
+      --bg-card: #151e32;
+      --bg-btn: #1e293b;
+      --bg-btn-hover: #293548;
+      --bg-input: #090d16;
+      --border: #2c384f;
+      --border-strong: #3e4e6c;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-bg: rgba(99, 102, 241, 0.2);
+      --accent-border: #818cf8;
+      --text-main: #f1f5f9;
+      --text-sub: #94a3b8;
+      --text-dim: #64748b;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.12);
+      --rose: #fb7185;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+      line-height: 1.4;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    /* 상단 고정 헤더 + 네비게이션 */
+    .top-sticky-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4f46e5, #9333ea);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-title span.accent {
+      color: var(--accent-hover);
+    }
+
+    .brand-badge {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-bg);
+      color: #c7d2fe;
+      border: 1px solid rgba(129, 140, 248, 0.4);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    .search-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 240px;
+      max-width: 520px;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 8px 32px 8px 12px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-clear-search {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-sub);
+      font-size: 14px;
+      cursor: pointer;
+      display: none;
+    }
+
+    .btn-preset {
+      background: var(--bg-btn);
+      border: 1px solid var(--border-strong);
+      color: #c7d2fe;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-preset:active {
+      transform: scale(0.97);
+    }
+
+    /* 카테고리 탭 영역 */
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 16px 10px 16px;
+    }
+
+    .main-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .main-tabs::-webkit-scrollbar { display: none; }
+
+    .main-tab-btn {
+      background: var(--bg-btn);
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .main-tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .sub-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-top: 8px;
+      border-top: 1px solid rgba(44, 56, 79, 0.7);
+      scrollbar-width: none;
+    }
+    .sub-tabs::-webkit-scrollbar { display: none; }
+
+    .sub-tab-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .sub-tab-btn.active {
+      background: var(--accent-bg);
+      border-color: var(--accent-border);
+      color: #e0e7ff;
+    }
+
+    /* 메인 컨텐츠 영역 */
+    .main-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px 16px 340px 16px;
+    }
+
+    .custom-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .custom-bar-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    .custom-form {
+      display: flex;
+      gap: 8px;
+      flex: 1;
+      min-width: 220px;
+      max-width: 480px;
+    }
+
+    .custom-input {
+      flex: 1;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .custom-input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-add-custom {
+      background: var(--accent);
+      border: none;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* 섹션 카드 */
+    .tag-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .section-count {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-sub);
+    }
+
+    .section-tip {
+      font-size: 11px;
+      color: var(--amber);
+      background: var(--amber-bg);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      padding: 4px 9px;
+      border-radius: 8px;
+    }
+
+    /* 태그 그리드 */
+    .tags-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .tags-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 900px) {
+      .tags-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+    }
+
+    .tag-btn {
+      background: var(--bg-btn);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 3px;
+      transition: transform 0.08s, border-color 0.12s, background 0.12s;
+    }
+
+    .tag-btn:hover {
+      background: var(--bg-btn-hover);
+      border-color: var(--border-strong);
+    }
+
+    .tag-btn:active {
+      transform: scale(0.97);
+    }
+
+    .tag-btn.selected {
+      background: var(--accent-bg);
+      border-color: var(--accent-border);
+    }
+
+    .tag-ko-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 4px;
+      width: 100%;
+    }
+
+    .tag-ko {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+      word-break: keep-all;
+    }
+
+    .tag-btn.selected .tag-ko {
+      color: #e0e7ff;
+    }
+
+    .tag-check {
+      font-size: 11px;
+      color: var(--accent-hover);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .tag-en {
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: var(--text-sub);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      width: 100%;
+    }
+
+    .tag-btn.selected .tag-en {
+      color: #c7d2fe;
+    }
+
+    /* 하단 고정 프롬프트 조합기 */
+    .bottom-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: rgba(15, 23, 42, 0.97);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-strong);
+      box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.65);
+    }
+
+    .dock-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dock-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .dock-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .count-badge {
+      background: var(--accent-bg);
+      color: #c7d2fe;
+      border: 1px solid rgba(129, 140, 248, 0.4);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .dock-hint {
+      font-size: 11px;
+      color: var(--text-sub);
+      display: none;
+    }
+
+    @media (min-width: 768px) {
+      .dock-hint { display: inline; }
+    }
+
+    .dock-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sep-box {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    .sep-select {
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .sep-select option {
+      background: #0f172a;
+      color: #f1f5f9;
+    }
+
+    .btn-reset-all {
+      background: rgba(251, 113, 133, 0.12);
+      border: 1px solid rgba(251, 113, 133, 0.35);
+      color: var(--rose);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    /* 선택된 칩 리스트 */
+    .selected-chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      min-height: 38px;
+      max-height: 92px;
+      overflow-y: auto;
+      padding: 2px 0;
+    }
+
+    .empty-chips-msg {
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-btn);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 4px 6px;
+      font-size: 12px;
+    }
+
+    .chip.weighted {
+      border-color: var(--accent-border);
+      background: rgba(79, 70, 229, 0.25);
+    }
+
+    .chip-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 600;
+      padding: 0 4px;
+    }
+
+    .chip.weighted .chip-text {
+      color: #c7d2fe;
+    }
+
+    .chip-mini-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip-mini-btn:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+
+    .chip-del-btn {
+      background: none;
+      border: none;
+      border-left: 1px solid var(--border);
+      color: var(--rose);
+      padding: 0 4px 0 6px;
+      margin-left: 2px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* 최종 출력창 + 복사 버튼 */
+    .output-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .output-textarea {
+      flex: 1;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      color: var(--green);
+      resize: none;
+      outline: none;
+      line-height: 1.45;
+    }
+
+    .btn-copy {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 0 18px;
+      cursor: pointer;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-copy:active {
+      transform: scale(0.97);
+    }
+
+    /* 토스트 알림 */
+    .toast-box {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 50;
+      background: #0f172a;
+      border: 1px solid var(--green);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 10px 14px;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+
+    .toast-box.show {
+      opacity: 1;
+    }
+
+    .empty-search {
+      text-align: center;
+      padding: 48px 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-sticky-wrap">
+    <div class="header-inner">
+      <div class="brand-box">
+        <div class="brand-logo">#</div>
+        <div>
+          <div class="brand-title">
+            Prompt<span class="accent">Craft</span>
+            <span class="brand-badge">초세분화 에디션</span>
+          </div>
+          <div class="brand-sub">부위별·디테일별 AI 이미지 생성 태그 조합기</div>
+        </div>
+      </div>
+
+      <div class="search-row">
+        <div class="search-wrap">
+          <input type="text" id="searchInput" class="search-input" placeholder="한글 뜻 또는 영문 태그 검색 (예: 뱅글 눈, 히메컷, 퍼프 소매...)">
+          <button type="button" id="clearSearchBtn" class="btn-clear-search" onclick="clearSearch()">✕</button>
+        </div>
+        <button type="button" class="btn-preset" onclick="applyPreset()">⚡ 기본 고품질</button>
+      </div>
+    </div>
+
+    <div class="nav-inner">
+      <div id="categoryTabs" class="main-tabs"></div>
+      <div id="subCategoryBar" class="sub-tabs"></div>
+    </div>
+  </div>
+
+  <main class="main-container">
+    <div class="custom-bar">
+      <div class="custom-bar-label">+ 직접 태그 추가</div>
+      <form class="custom-form" onsubmit="handleCustomTagSubmit(event)">
+        <input type="text" id="customTagInput" class="custom-input" placeholder="영문 태그 입력 (쉼표로 여러 개 가능)">
+        <button type="submit" class="btn-add-custom">추가</button>
+      </form>
+    </div>
+
+    <div id="tagsContainer"></div>
+
+    <div id="emptySearchState" class="empty-search">
+      <p style="font-size:14px; font-weight:600; margin-bottom:6px;">일치하는 태그가 없습니다.</p>
+      <p style="font-size:12px; color:var(--text-sub); margin-bottom:14px;">다른 검색어를 입력하거나 상단의 직접 태그 추가를 이용해 보세요.</p>
+      <button type="button" class="btn-preset" onclick="clearSearch()">검색 초기화</button>
+    </div>
+  </main>
+
+  <section class="bottom-dock">
+    <div class="dock-inner">
+      <div class="dock-top">
+        <div class="dock-title-wrap">
+          <span>선택된 태그</span>
+          <span id="selectedCountBadge" class="count-badge">0개</span>
+          <span class="dock-hint">· -/+ 로 가중치, ◀/▶ 로 순서를 조절하세요</span>
+        </div>
+
+        <div class="dock-controls">
+          <div class="sep-box">
+            <span>구분자:</span>
+            <select id="separatorSelect" class="sep-select" onchange="updatePromptOutput()">
+              <option value=", ">쉼표+공백 (, )</option>
+              <option value=",">쉼표 (,)</option>
+              <option value=" ">공백 ( )</option>
+              <option value="\n">줄바꿈</option>
+            </select>
+          </div>
+          <button type="button" class="btn-reset-all" onclick="clearAllTags()">초기화</button>
+        </div>
+      </div>
+
+      <div id="selectedTagsList" class="selected-chips-wrap">
+        <span class="empty-chips-msg">위 목록에서 원하는 태그를 클릭하면 이곳에 순서대로 추가됩니다.</span>
+      </div>
+
+      <div class="output-row">
+        <textarea id="finalPromptTextarea" class="output-textarea" rows="2" readonly placeholder="선택된 영문 프롬프트가 여기에 자동으로 조합됩니다..."></textarea>
+        <button type="button" class="btn-copy" onclick="copyPromptToClipboard()">📋 복사</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="toastBox" class="toast-box"></div>
+
+  <script>
+    const TAG_DATABASE = [
+      {
+        id: 'face',
+        name: '표정 · 눈 · 만화기호',
+        subcategories: [
+          {
+            id: 'mouth',
+            name: '입 모양',
+            tip: '감정 태그(smile, angry, sad 등)와 함께 조합하면 표정이 더욱 자연스럽게 표현됩니다.',
+            tags: [
+              { ko: '닫힌 입', en: 'closed mouth' },
+              { ko: '뾰루퉁한 입', en: 'pout' },
+              { ko: '이를 악다묾', en: 'clenched teeth' },
+              { ko: '입술 핥음', en: 'licking lips' },
+              { ko: '약간 벌어짐', en: 'parted lips' },
+              { ko: '벌린 입', en: 'open mouth' },
+              { ko: '입 벌리고 웃다', en: ':d' },
+              { ko: '혀 내밂', en: 'tongue out' },
+              { ko: '네모난 입', en: 'rectangular mouth' },
+              { ko: '온화한 미소', en: 'smile' },
+              { ko: '능글맞은 미소', en: 'smirk' },
+              { ko: '씩 웃음', en: 'grin' },
+              { ko: '찌푸린 입', en: 'frown' },
+              { ko: '물결 입 (당황)', en: 'wavy mouth' },
+              { ko: '송곳니', en: 'fangs' }
+            ]
+          },
+          {
+            id: 'eye_open',
+            name: '눈 뜨기 · 감기',
+            tags: [
+              { ko: '반쯤 감음', en: 'half-closed eyes' },
+              { ko: '가늘게 뜬 눈', en: 'narrowed eyes' },
+              { ko: '동공 수축', en: 'constricted pupils' },
+              { ko: '윙크 (한쪽 눈 감음)', en: 'one eye closed' },
+              { ko: '눈 짝짝이로 뜸', en: 'uneven eyes' },
+              { ko: '눈 감음', en: 'closed eyes' },
+              { ko: '눈 크게 뜸', en: 'wide-eyed' },
+              { ko: '실눈 (찌푸림)', en: 'squinting' }
+            ]
+          },
+          {
+            id: 'eyebrows',
+            name: '눈썹 모양',
+            tags: [
+              { ko: '처진 눈썹 (팔자 눈썹)', en: 'raised inner eyebrows' },
+              { ko: '눈썹 올라감', en: 'raised eyebrows' },
+              { ko: '완전 V자 눈썹', en: 'v-shaped eyebrows' },
+              { ko: '한쪽 눈썹만 올림', en: 'raised eyebrow' },
+              { ko: '미간 주름', en: 'furrowed brow' },
+              { ko: '짙은 눈썹', en: 'thick eyebrows' },
+              { ko: '짧은 눈썹 (마로 눈썹)', en: 'short eyebrows' }
+            ]
+          },
+          {
+            id: 'eye_style',
+            name: '눈 형태 · 동공',
+            tags: [
+              { ko: '동공 없음', en: 'no pupils' },
+              { ko: '죽은 눈 (하이라이트 없음)', en: 'empty eyes' },
+              { ko: '뱅글 눈 (동심원)', en: 'ringed eyes' },
+              { ko: '별 모양 동공 (특이 동공)', en: 'star-shaped pupils' },
+              { ko: '하트 모양 동공', en: 'heart-shaped pupils' },
+              { ko: '뱀 눈 / 세로 동공', en: 'slit pupils' },
+              { ko: '역안 (검은 흰자)', en: 'black sclera' },
+              { ko: '지긋이 보는 눈 (지토메)', en: 'jitome' },
+              { ko: '순한 눈 (눈꼬리 처짐)', en: 'tareme' },
+              { ko: '올라간 눈 (눈꼬리 올라감)', en: 'tsurime' },
+              { ko: '삼백안 (작은 동공)', en: 'sanpaku' },
+              { ko: '빛나는 눈동자', en: 'glowing eyes' }
+            ]
+          },
+          {
+            id: 'face_detail',
+            name: '눈가 · 얼굴 특징 · 수염',
+            tip: '수염 태그는 가중치(+ 버튼으로 1.1~1.3)를 조절하지 않으면 진하기가 오락가락할 수 있습니다.',
+            tags: [
+              { ko: '다크서클 (그늘)', en: 'dark circles' },
+              { ko: '눈 밑 처짐/다크서클', en: 'bags under eyes' },
+              { ko: '눈화장', en: 'eyeshadow' },
+              { ko: '주근깨', en: 'freckles' },
+              { ko: '눈물점', en: 'mole under eye' },
+              { ko: '얼굴 흉터', en: 'scar on face' },
+              { ko: '수염', en: 'beard' },
+              { ko: '옅은 수염', en: 'beard stubble' },
+              { ko: '턱라인 강조 수염', en: 'chinstrap beard' },
+              { ko: '염소 수염', en: 'goatee' },
+              { ko: '옅은 염소 수염', en: 'goatee stubble' },
+              { ko: '콧수염', en: 'mustache' },
+              { ko: '옅은 콧수염', en: 'mustache stubble' },
+              { ko: '간신배 콧수염 (얇은 콧수염)', en: 'pencil mustache' },
+              { ko: '프링글스 수염 (말린 콧수염)', en: 'handlebar mustache' },
+              { ko: '구레나룻', en: 'sideburns' },
+              { ko: '수염 자국', en: 'stubble' },
+              { ko: '면도 자국 수준', en: 'sparse stubble' },
+              { ko: '묶은 수염', en: 'tied beard' },
+              { ko: '땋은 수염', en: 'braided beard' },
+              { ko: '연령 상승', en: 'aged up' },
+              { ko: '중년 남성', en: 'mature male' },
+              { ko: '나이 든 남성', en: 'old man' },
+              { ko: '고령자', en: 'senior man' },
+              { ko: '주름진 피부', en: 'wrinkled skin' },
+              { ko: '광대뼈 강조', en: 'cheekbones' }
+            ]
+          },
+          {
+            id: 'comic_symbols',
+            name: '만화 기호 · 이펙트',
+            tip: 'spoken(말풍선) + 다른 기호 태그를 함께 넣으면 말풍선 안에 기호가 들어갑니다.',
+            tags: [
+              { ko: '홍조', en: 'blush' },
+              { ko: '홍조 스티커 (동그란 볼터치)', en: 'blush stickers' },
+              { ko: '코피', en: 'nosebleed' },
+              { ko: '화남 기호 (핏줄)', en: 'anger vein' },
+              { ko: '^^^ (삐죽 기호)', en: '^^^' },
+              { ko: '+++ (반짝 기호)', en: '+++' },
+              { ko: '알아챔 기호 (느낌표선)', en: 'notice lines' },
+              { ko: '외침 기호', en: 'shout lines' },
+              { ko: '눈물', en: 'tears' },
+              { ko: '땀', en: 'sweat' },
+              { ko: '침 흘림', en: 'drooling' },
+              { ko: '늘어지는 침', en: 'saliva trail' },
+              { ko: '거친 호흡 (하얀 입김)', en: 'heavy breathing' },
+              { ko: '한숨 (바람 기호)', en: 'puff of air' },
+              { ko: '졸림/어지럼 기호', en: 'squeans' },
+              { ko: '움찔거림', en: 'twitching' },
+              { ko: '부들부들 떨림', en: 'trembling' },
+              { ko: '속도선 (잔상/집중선)', en: 'speed lines' },
+              { ko: '강조선 (주변 방사선)', en: 'emphasis lines' },
+              { ko: '튀는 땀방울', en: 'flying sweatdrops' },
+              { ko: '얼굴 그늘짐 (어두운 표정)', en: 'shaded face' },
+              { ko: '말풍선', en: 'spoken' },
+              { ko: '우울/짜증 실타래 기호', en: 'squiggle' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'hair',
+        name: '헤어스타일',
+        subcategories: [
+          {
+            id: 'hair_length_pos',
+            name: '머리 길이 · 위치',
+            tip: '"hair over [신체부위]" 태그를 응용하면 머리카락으로 특정 부위를 가리는 연출이 가능합니다.',
+            tags: [
+              { ko: '숏컷 / 짧은 머리', en: 'short hair' },
+              { ko: '중단발 / 중간 머리', en: 'medium hair' },
+              { ko: '긴 머리', en: 'long hair' },
+              { ko: '초장발 (무릎 이상)', en: 'very long hair' },
+              { ko: '미소녀 방풍구 (볼록 윗머리)', en: 'hair intakes' },
+              { ko: '앞머리', en: 'bangs' },
+              { ko: '옆머리', en: 'sidelocks' },
+              { ko: '머리카락이 어깨에 걸침', en: 'hair over shoulder' },
+              { ko: '머리카락을 목에 두름', en: 'hair scarf' },
+              { ko: '가슴을 가린 머리카락', en: 'hair over breasts' },
+              { ko: '흩날리는 머리카락', en: 'floating hair' }
+            ]
+          },
+          {
+            id: 'hair_texture',
+            name: '전체적인 머리 형태',
+            tags: [
+              { ko: '생머리 (직모)', en: 'straight hair' },
+              { ko: '파마머리 (강한 컬)', en: 'curly hair' },
+              { ko: '곱슬머리 / 웨이브', en: 'wavy hair' },
+              { ko: '드릴머리 (세로 롤)', en: 'drill hair' },
+              { ko: '헝클어진 머리', en: 'messy hair' },
+              { ko: '스파이키 헤어 (소년만화 뾰족머리)', en: 'spiked hair' },
+              { ko: '포인티 헤어 (뿔 같은 두 갈래)', en: 'pointy hair' },
+              { ko: '뻗친 머리 (바깥으로 튐)', en: 'hair flaps' },
+              { ko: '폭신폭신한 머리', en: 'fluffy hair' },
+              { ko: '젖은 머리', en: 'wet hair' }
+            ]
+          },
+          {
+            id: 'bangs',
+            name: '앞머리 (Bangs)',
+            tip: 'hair over eyes 사용 시 눈을 완전히 가리려면 눈 태그를 빼고 hidden eyes를 추가하세요.',
+            tags: [
+              { ko: '아치형 앞머리', en: 'arched bangs' },
+              { ko: '비대칭 앞머리', en: 'asymmetrical bangs' },
+              { ko: '일자 앞머리 (풀뱅)', en: 'blunt bangs' },
+              { ko: '히메컷 (일자 앞머리+옆머리)', en: 'hime cut' },
+              { ko: '땋은 앞머리', en: 'braided bangs' },
+              { ko: 'X자 앞머리', en: 'crossed bangs' },
+              { ko: '가벼운 앞머리 (시스루)', en: 'wispy bangs' },
+              { ko: '처피뱅 (불규칙 짧은 앞머리)', en: 'choppy bangs' },
+              { ko: '대각선 앞머리', en: 'diagonal bangs' },
+              { ko: '짧은 앞머리 (눈썹 위)', en: 'short bangs' },
+              { ko: '눈 사이 앞머리', en: 'hair between eyes' },
+              { ko: '한쪽 눈을 가린 앞머리', en: 'hair over one eye' },
+              { ko: '양쪽 눈을 가린 머리', en: 'hair over eyes' },
+              { ko: '머리카락 사이로 눈 비침', en: 'eyes visible through hair' },
+              { ko: '한쪽으로 쓸린 앞머리', en: 'swept bangs' },
+              { ko: '가르마 앞머리 (5:5 등)', en: 'parted bangs' },
+              { ko: '커튼 앞머리 (쉼표/애즈펌)', en: 'curtained hair' },
+              { ko: '이마 노출', en: 'forehead' },
+              { ko: '이마 V자 라인 강조', en: "widow's peak" },
+              { ko: '넘긴 머리 (부정태그 comb 권장)', en: 'comb over' },
+              { ko: '올백 (뒤로 넘긴 머리)', en: 'hair slicked back' },
+              { ko: '묶어서 뒤로 넘긴 머리', en: 'hair pulled back' },
+              { ko: '사과머리 (핀으로 이마 깜)', en: 'bangs pinned back' }
+            ]
+          },
+          {
+            id: 'tied_hair',
+            name: '묶은 머리 · 특수 형태',
+            tags: [
+              { ko: '포니테일 (묶은 머리)', en: 'ponytail' },
+              { ko: '하이 포니테일', en: 'high ponytail' },
+              { ko: '로우 포니테일', en: 'low ponytail' },
+              { ko: '트윈테일 (양갈래)', en: 'twintails' },
+              { ko: '옆 반묶음 (사이드업)', en: 'side up' },
+              { ko: '반묶음 (하프업)', en: 'half updo' },
+              { ko: '당고머리 (만두머리)', en: 'hair bun' },
+              { ko: '양갈래 당고머리', en: 'double bun' },
+              { ko: '원뿔형 당고머리', en: 'cone hair bun' },
+              { ko: '상투 / 정수리 묶음', en: 'topknot' },
+              { ko: '경단머리 (고리 모양)', en: 'hair rings' },
+              { ko: '땋은 머리', en: 'braid' },
+              { ko: '양갈래 땋은 머리', en: 'twin braids' },
+              { ko: '왕관 땋기 (머리띠형)', en: 'crown braid' },
+              { ko: '땋아서 말아 올린 머리', en: 'braided bun' },
+              { ko: '리본 모양 머리', en: 'bow-shaped hair' },
+              { ko: '바보털 (안테나)', en: 'ahoge' },
+              { ko: '더듬이 머리', en: 'antenna hair' },
+              { ko: '낮게 묶은 옆머리', en: 'low-tied sidelocks' },
+              { ko: '낮게 묶은 긴 머리', en: 'low-tied long hair' },
+              { ko: '드레드락 (레게머리)', en: 'dreadlocks' }
+            ]
+          },
+          {
+            id: 'short_shaved_hair',
+            name: '민머리 · 세운 머리 · 숏/단발',
+            tags: [
+              { ko: '대머리', en: 'bald' },
+              { ko: '탈모 / M자 이마', en: 'balding' },
+              { ko: '삭발 (두피 보임)', en: 'shaved head' },
+              { ko: '반삭 (군인/스포츠)', en: 'buzz cut' },
+              { ko: '스포츠 헤어', en: 'crew cut' },
+              { ko: '언더컷 (투블럭)', en: 'undercut' },
+              { ko: '사이드컷 (옆머리 반삭)', en: 'sidecut' },
+              { ko: '모히칸', en: 'mohawk' },
+              { ko: '포호크 (유사 모히칸)', en: 'faux hawk' },
+              { ko: '퀴프 (앞머리 세움)', en: 'quiff' },
+              { ko: '플랫탑 (윗면 평평)', en: 'flattop' },
+              { ko: '퐁파두르 (리젠트)', en: 'pompadour' },
+              { ko: '픽시컷 (아주 짧은 숏컷)', en: 'pixie cut' },
+              { ko: '바가지머리', en: 'bowl cut' },
+              { ko: '울프컷 (층 낸 스타일)', en: 'wolf cut' },
+              { ko: '멀릿 (병지컷)', en: 'mullet' },
+              { ko: '보브컷 (단발)', en: 'bob cut' },
+              { ko: '인버티드 보브 (뒷머리 짧은 단발)', en: 'inverted bob' }
+            ]
+          },
+          {
+            id: 'hair_color_pattern',
+            name: '염색 부위 · 투톤 패턴',
+            tags: [
+              { ko: '끝부분 염색 (옴브레 끝)', en: 'colored tips' },
+              { ko: '안쪽 염색 (시크릿 투톤)', en: 'colored inner hair' },
+              { ko: '그라데이션 염색', en: 'gradient hair' },
+              { ko: '반반 염색 (좌우 분할)', en: 'split-color hair' },
+              { ko: '브릿지 / 세로 줄무늬 염색', en: 'streaked hair' },
+              { ko: '다색 염색 (3색 이상)', en: 'multicolored hair' },
+              { ko: '투톤 헤어', en: 'two-tone hair' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'collar_sleeves',
+        name: '목 · 카라 · 소매',
+        subcategories: [
+          {
+            id: 'neck_collar',
+            name: '목 · 카라 · 타이',
+            tip: 'detached collar를 추가하면 상의와 분리된 카라만 단독으로 착용합니다.',
+            tags: [
+              { ko: '일반 셔츠 카라 (윙 카라)', en: 'wing collar' },
+              { ko: '윙팁 카라 (적용률 낮음)', en: 'wingtip collar' },
+              { ko: '턱받이 모양 큰 카라', en: 'bib collar' },
+              { ko: '쇄골을 덮는 넓은 카라', en: 'puritan collar' },
+              { ko: '깃 세운 카라', en: 'popped collar' },
+              { ko: '목티 (터틀넥)', en: 'turtleneck' },
+              { ko: '중국식 카라 (차이나 카라)', en: 'mandarin collar' },
+              { ko: '라운드티 / 둥근 깃', en: 'round collar' },
+              { ko: 'V넥', en: 'v-neck' },
+              { ko: '스톨 (어깨에 걸친 긴 천)', en: 'stole' },
+              { ko: '숄', en: 'shawl' },
+              { ko: '애스콧 타이 (스카프타이)', en: 'ascot' },
+              { ko: '깃털 목도리 (셋쇼마루 스타일)', en: 'feather boa' },
+              { ko: '크로스 타이 (교복 리본타이)', en: 'cross tie' },
+              { ko: '볼로 타이 (보석+줄 로프타이)', en: 'bolo tie' },
+              { ko: '목에 거는 끈 (사원증 등)', en: 'lanyard' },
+              { ko: '분리된 카라 (카라만 따로)', en: 'detached collar' },
+              { ko: '초커', en: 'choker' },
+              { ko: '넥타이', en: 'necktie' },
+              { ko: '나비넥타이', en: 'bowtie' }
+            ]
+          },
+          {
+            id: 'sleeves_length',
+            name: '소매 길이 · 기본',
+            tags: [
+              { ko: '민소매', en: 'sleeveless' },
+              { ko: '반팔', en: 'short sleeves' },
+              { ko: '칠부 소매', en: 'sleeves past elbows' },
+              { ko: '긴소매', en: 'long sleeves' },
+              { ko: '손등까지 덮는 소매', en: 'sleeves past wrists' },
+              { ko: '손가락까지 덮는 모에소매', en: 'sleeves past fingers' },
+              { ko: '겹쳐 입은 소매', en: 'layered sleeves' },
+              { ko: '긴팔 위 반팔 레이어드', en: 'short over long sleeves' }
+            ]
+          },
+          {
+            id: 'sleeves_style',
+            name: '소매 형태 · 장식 · 연출',
+            tags: [
+              { ko: '퍼프 소매 (봉긋한 소매)', en: 'puffy sleeves' },
+              { ko: '줄리엣 소매 (위만 퍼프)', en: 'juliet sleeves' },
+              { ko: '겹쳐 입은 슬래시 퍼프 소매', en: 'puff and slash sleeves' },
+              { ko: '어깨 드러난 퍼프 소매', en: 'puffy detached sleeves' },
+              { ko: '넓은 소매 (도포/기모노)', en: 'wide sleeves' },
+              { ko: '종 모양 소매 (나팔소매)', en: 'bell sleeves' },
+              { ko: '후리소데 소매 (일본식 긴 소매)', en: 'furisode sleeves' },
+              { ko: '전체적으로 부푼 긴소매', en: 'puffy long sleeves' },
+              { ko: '털 달린 소매', en: 'fur-trimmed sleeves' },
+              { ko: '리본 달린 소매', en: 'ribbon-trimmed sleeves' },
+              { ko: '소매 위 X자 끈/리본', en: 'cross-laced sleeves' },
+              { ko: '프릴 소매', en: 'frilled sleeves' },
+              { ko: '압박 소매 (타이트한 언더)', en: 'compression sleeves' },
+              { ko: '팔꿈치 보호대/밴드 소매', en: 'elbow sleeves' },
+              { ko: '망사 소매', en: 'fishnet sleeves' },
+              { ko: '소매 커프스', en: 'sleeve cuffs' },
+              { ko: '소매 접기 (단정하게 걷음)', en: 'sleeves rolled up' },
+              { ko: '소매 걷기 (자연스럽게 밀어 올림)', en: 'sleeves pushed up' },
+              { ko: '분리된 소매 (암워머형)', en: 'detached sleeves' },
+              { ko: '찢어진 소매', en: 'torn sleeves' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'gloves_socks',
+        name: '장갑 · 양말',
+        subcategories: [
+          {
+            id: 'gloves',
+            name: '장갑 형태 · 장식',
+            tip: 'partially fingerless gloves는 세부 태그가 존재하나 AI 적용률이 다소 낮습니다.',
+            tags: [
+              { ko: '기본 장갑', en: 'gloves' },
+              { ko: '하프 글러브 (손등 노출)', en: 'half gloves' },
+              { ko: '반장갑 (손가락 끝 노출)', en: 'fingerless gloves' },
+              { ko: '일부 손가락만 노출 장갑', en: 'partially fingerless gloves' },
+              { ko: '리본 달린 장갑', en: 'glove bow' },
+              { ko: '망사 장갑', en: 'fishnet gloves' },
+              { ko: '레이스 장갑', en: 'lace gloves' },
+              { ko: '끝이 접힌 장갑', en: 'fold-over gloves' },
+              { ko: '털 달린 장갑', en: 'fur-trimmed gloves' },
+              { ko: '끝에 일자 리본 장갑', en: 'ribbon-trimmed gloves' },
+              { ko: '프릴 장갑', en: 'frilled gloves' },
+              { ko: '동물 발바닥 장갑', en: 'paw gloves' },
+              { ko: '브라이덜 건틀릿 (중지 고리형)', en: 'bridal gauntlets' },
+              { ko: '징 박힌 장갑 (스터드)', en: 'spiked gloves' },
+              { ko: '갑옷 건틀릿 (금속 장갑)', en: 'gauntlets' },
+              { ko: '팔꿈치까지 오는 롱장갑', en: 'elbow gloves' }
+            ]
+          },
+          {
+            id: 'socks',
+            name: '양말 · 레그웨어 길이 · 종류',
+            tip: '꾸미는 요소(lace, ribbon, frilled, fishnet 등)는 장갑 태그와 동일한 방식으로 응용됩니다.',
+            tags: [
+              { ko: '팬티스타킹 (허리까지)', en: 'pantyhose' },
+              { ko: '레깅스', en: 'leggings' },
+              { ko: '사이하이 삭스 (허벅지 중간)', en: 'thighhighs' },
+              { ko: '오버니삭스 (무릎 위)', en: 'over-kneehighs' },
+              { ko: '니삭스 (무릎 아래)', en: 'kneehighs' },
+              { ko: '발목 양말', en: 'ankle socks' },
+              { ko: '분리형 레깅스/토시', en: 'detached leggings' },
+              { ko: '발가락 없는 양말/스타킹', en: 'toeless legwear' },
+              { ko: '루즈삭스 (헐렁한 양말)', en: 'loose socks' },
+              { ko: '타비 (일본 옛날 버선양말)', en: 'tabi' },
+              { ko: '바비 삭스 (위를 접은 양말)', en: 'bobby socks' },
+              { ko: '가터벨트 끈', en: 'garter straps' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'composition_pov',
+        name: '구도 · 시점 · POV · 포커스',
+        subcategories: [
+          {
+            id: 'shot_framing',
+            name: '샷 · 프레이밍 (인물 크기)',
+            tags: [
+              { ko: '초상화 (얼굴 위주)', en: 'portrait' },
+              { ko: '클로즈업', en: 'close-up' },
+              { ko: '상반신 (가슴 위)', en: 'upper body' },
+              { ko: '허리 위 상반신', en: 'waist up' },
+              { ko: '카우보이 샷 (허벅지 위)', en: 'cowboy shot' },
+              { ko: '전신', en: 'full body' },
+              { ko: '와이드 샷 (배경 넓게)', en: 'wide shot' },
+              { ko: '더치 앵글 (기울어진 구도)', en: 'dutch angle' },
+              { ko: '좌우 대칭 구도', en: 'symmetrical' },
+              { ko: '얕은 심도 (배경 흐림)', en: 'depth of field' }
+            ]
+          },
+          {
+            id: 'camera_angle',
+            name: '카메라 앵글 (높낮이 · 방향)',
+            tags: [
+              { ko: '눈높이 정면 앵글', en: 'eye-level' },
+              { ko: '하이 앵글 (위에서 내려다봄)', en: 'from above' },
+              { ko: '로우 앵글 (아래에서 올려다봄)', en: 'from below' },
+              { ko: '뒷모습 (뒤에서 봄)', en: 'from behind' },
+              { ko: '옆모습 (측면)', en: 'from side' },
+              { ko: '뒤돌아보는 구도', en: 'looking back' },
+              { ko: '탑뷰 (수직 부감)', en: 'overhead shot' }
+            ]
+          },
+          {
+            id: 'focus_target',
+            name: '초점 Focus (집중할 대상)',
+            tip: '특정 신체 부위나 대상에 카메라 초점을 강하게 맞출 때 사용합니다.',
+            tags: [
+              { ko: '발에 초점', en: 'foot focus' },
+              { ko: '손에 초점', en: 'hand focus' },
+              { ko: '얼굴에 초점', en: 'face focus' },
+              { ko: '눈에 초점', en: 'eye focus' },
+              { ko: '남성 캐릭터에 초점', en: 'male focus' },
+              { ko: '여성 캐릭터에 초점', en: 'female focus' },
+              { ko: '동물에 초점', en: 'animal focus' },
+              { ko: '등/뒷모습에 초점', en: 'back focus' }
+            ]
+          },
+          {
+            id: 'looking_gaze',
+            name: '캐릭터 시선 Looking (보는 대상)',
+            tags: [
+              { ko: '시청자(카메라)를 바라봄', en: 'looking at viewer' },
+              { ko: '다른 곳을 바라봄', en: 'looking away' },
+              { ko: '옆을 바라봄', en: 'looking to the side' },
+              { ko: '위를 올려다봄', en: 'looking up' },
+              { ko: '아래를 내려다봄', en: 'looking down' },
+              { ko: '거울을 바라봄', en: 'looking at mirror' },
+              { ko: '상대방을 바라봄', en: 'looking at another' },
+              { ko: '아이컨택 (눈맞춤)', en: 'eye contact' }
+            ]
+          },
+          {
+            id: 'pov_action',
+            name: '1인칭 시점 POV · 화면 연출',
+            tags: [
+              { ko: '1인칭 시점 (기본)', en: 'pov' },
+              { ko: '1인칭 손이 화면에 보임', en: 'pov hands' },
+              { ko: '여성 화자 시점', en: 'female pov' },
+              { ko: '남성 화자 시점', en: 'male pov' },
+              { ko: '데이트 1인칭 시점', en: 'pov dating' },
+              { ko: '주먹을 날리다 (화면 쪽으로)', en: 'incoming punch' },
+              { ko: '화면(시청자)을 향해 총을 겨누다', en: 'aiming at viewer' },
+              { ko: '화면(시청자)을 향해 총을 쏘다', en: 'firing at viewer' },
+              { ko: '삿대질하다 (손가락질)', en: 'pointing at viewer' },
+              { ko: '선물을 주다 (내밀다)', en: 'incoming gift' },
+              { ko: '손 뻗기 (악수/잡아달라)', en: 'outstretched hand' },
+              { ko: '벽치기 (시청자 대상 카베동)', en: 'kabedon on viewer' },
+              { ko: '키스 시도 (얼굴 다가옴)', en: 'incoming kiss' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'pose_lighting_bg',
+        name: '자세 · 조명 · 배경 · 품질',
+        subcategories: [
+          {
+            id: 'basic_pose',
+            name: '자세 · 포즈',
+            tags: [
+              { ko: '서 있는 자세', en: 'standing' },
+              { ko: '앉아 있는 자세', en: 'sitting' },
+              { ko: '무릎 꿇은 자세', en: 'kneeling' },
+              { ko: '누워 있는 자세', en: 'lying' },
+              { ko: '천장 보고 누움', en: 'on back' },
+              { ko: '엎드려 누움', en: 'on stomach' },
+              { ko: '몸을 앞으로 숙임', en: 'leaning forward' },
+              { ko: '몸을 뒤로 기댐', en: 'leaning back' },
+              { ko: '팔짱 낌', en: 'arms crossed' },
+              { ko: '주머니에 손 넣음', en: 'hands in pockets' },
+              { ko: '허리에 손 올림', en: 'hand on hip' },
+              { ko: '고개 갸웃', en: 'head tilt' },
+              { ko: '걷는 자세', en: 'walking' },
+              { ko: '달리는 자세', en: 'running' },
+              { ko: '역동적인 포즈', en: 'dynamic pose' }
+            ]
+          },
+          {
+            id: 'lighting',
+            name: '조명 · 분위기',
+            tags: [
+              { ko: '영화 같은 조명', en: 'cinematic lighting' },
+              { ko: '극적인 그림자', en: 'dramatic shadows' },
+              { ko: '림 라이트 (윤곽 역광)', en: 'rim light' },
+              { ko: '역광', en: 'backlighting' },
+              { ko: '자연 햇빛', en: 'sunlight' },
+              { ko: '나뭇잎 사이로 비치는 햇살', en: 'dappled sunlight' },
+              { ko: '노을빛 (골든아워)', en: 'golden hour' },
+              { ko: '달빛', en: 'moonlight' },
+              { ko: '네온 조명', en: 'neon lights' },
+              { ko: '빛내림 (볼류메트릭 라이트)', en: 'volumetric lighting' },
+              { ko: '명암 대비 강조', en: 'chiaroscuro' }
+            ]
+          },
+          {
+            id: 'background',
+            name: '배경 · 환경',
+            tags: [
+              { ko: '단순 배경', en: 'simple background' },
+              { ko: '흰색 배경', en: 'white background' },
+              { ko: '검은색 배경', en: 'black background' },
+              { ko: '그라데이션 배경', en: 'gradient background' },
+              { ko: '빛망울 (보케 효과)', en: 'bokeh' },
+              { ko: '실내', en: 'indoors' },
+              { ko: '야외', en: 'outdoors' },
+              { ko: '침실', en: 'bedroom' },
+              { ko: '교실', en: 'classroom' },
+              { ko: '도시 풍경', en: 'cityscape' },
+              { ko: '밤하늘', en: 'night sky' },
+              { ko: '별이 빛나는 밤하늘', en: 'starry sky' },
+              { ko: '숲속', en: 'forest' },
+              { ko: '폐허 / 유적', en: 'ruins' },
+              { ko: '비 내리는 날', en: 'rain' }
+            ]
+          },
+          {
+            id: 'quality_style',
+            name: '화풍 · 품질 · 카메라',
+            tags: [
+              { ko: '걸작 (최상 품질)', en: 'masterpiece' },
+              { ko: '최고 품질', en: 'best quality' },
+              { ko: '초고해상도', en: 'absurdres' },
+              { ko: '고해상도', en: 'highres' },
+              { ko: '정교한 디테일', en: 'intricate details' },
+              { ko: '선명한 초점', en: 'sharp focus' },
+              { ko: '임파스토 (두터운 붓터치)', en: 'impasto' },
+              { ko: '회화풍 질감', en: 'painterly' },
+              { ko: '애니메이션 채색', en: 'anime coloring' },
+              { ko: '실사풍 / 사진 같은', en: 'photorealistic' },
+              { ko: '흑백 모노크롬', en: 'monochrome' },
+              { ko: '그레이스케일', en: 'greyscale' },
+              { ko: '스케치풍', en: 'sketch' },
+              { ko: '35mm 광각 스냅', en: '35mm lens' },
+              { ko: '85mm 인물 망원', en: '85mm lens' },
+              { ko: '렌즈 플레어', en: 'lens flare' }
+            ]
+          }
+        ]
+      }
+    ];
+
+    let state = {
+      activeCategory: TAG_DATABASE[0].id,
+      activeSubCategory: 'all',
+      searchQuery: '',
+      selectedTags: []
+    };
+
+    let toastTimer = null;
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.remove('show');
+      }, 2000);
+    }
+
+    function renderCategoryTabs() {
+      const tabsContainer = document.getElementById('categoryTabs');
+      tabsContainer.innerHTML = TAG_DATABASE.map(cat => {
+        const isActive = !state.searchQuery && state.activeCategory === cat.id;
+        return `<button type="button" class="main-tab-btn ${isActive ? 'active' : ''}" onclick="selectCategory('${cat.id}')">${cat.name}</button>`;
+      }).join('');
+    }
+
+    function renderSubCategoryBar() {
+      const subBar = document.getElementById('subCategoryBar');
+      if (state.searchQuery) {
+        subBar.innerHTML = `<span style="font-size:12px; color:#a5b4fc; padding:3px 0;">🔍 "${escapeHTML(state.searchQuery)}" 전체 검색 결과</span>`;
+        return;
+      }
+
+      const currentCat = TAG_DATABASE.find(c => c.id === state.activeCategory);
+      if (!currentCat) return;
+
+      const totalCount = currentCat.subcategories.reduce((acc, s) => acc + s.tags.length, 0);
+      let html = `<button type="button" class="sub-tab-btn ${state.activeSubCategory === 'all' ? 'active' : ''}" onclick="selectSubCategory('all')">전체 보기 (${totalCount})</button>`;
+
+      currentCat.subcategories.forEach(sub => {
+        const isActive = state.activeSubCategory === sub.id;
+        html += `<button type="button" class="sub-tab-btn ${isActive ? 'active' : ''}" onclick="selectSubCategory('${sub.id}')">${sub.name}</button>`;
+      });
+
+      subBar.innerHTML = html;
+    }
+
+    function selectCategory(categoryId) {
+      state.activeCategory = categoryId;
+      state.activeSubCategory = 'all';
+      if (state.searchQuery) {
+        clearSearch();
+        return;
+      }
+      renderCategoryTabs();
+      renderSubCategoryBar();
+      renderTagSections();
+    }
+
+    function selectSubCategory(subId) {
+      state.activeSubCategory = subId;
+      renderSubCategoryBar();
+      renderTagSections();
+    }
+
+    function renderTagSections() {
+      const container = document.getElementById('tagsContainer');
+      const emptyState = document.getElementById('emptySearchState');
+      let sectionsToRender = [];
+
+      if (state.searchQuery !== '') {
+        TAG_DATABASE.forEach(cat => {
+          cat.subcategories.forEach(sub => {
+            const matched = sub.tags.filter(tag =>
+              tag.en.toLowerCase().includes(state.searchQuery) ||
+              tag.ko.toLowerCase().includes(state.searchQuery)
+            );
+            if (matched.length > 0) {
+              sectionsToRender.push({
+                title: `${cat.name} › ${sub.name}`,
+                tip: sub.tip,
+                tags: matched
+              });
+            }
+          });
+        });
+      } else {
+        const currentCat = TAG_DATABASE.find(c => c.id === state.activeCategory);
+        if (currentCat) {
+          const targetSubs = state.activeSubCategory === 'all'
+            ? currentCat.subcategories
+            : currentCat.subcategories.filter(s => s.id === state.activeSubCategory);
+
+          targetSubs.forEach(sub => {
+            sectionsToRender.push({
+              title: sub.name,
+              tip: sub.tip,
+              tags: sub.tags
+            });
+          });
+        }
+      }
+
+      if (sectionsToRender.length === 0) {
+        container.innerHTML = '';
+        emptyState.style.display = 'block';
+        return;
+      }
+
+      emptyState.style.display = 'none';
+
+      container.innerHTML = sectionsToRender.map(sec => `
+        <section class="tag-section">
+          <div class="section-header">
+            <div class="section-title">
+              <span>${sec.title}</span>
+              <span class="section-count">(${sec.tags.length})</span>
+            </div>
+            ${sec.tip ? `<div class="section-tip">💡 ${sec.tip}</div>` : ''}
+          </div>
+          <div class="tags-grid">
+            ${sec.tags.map(tag => {
+              const isSelected = state.selectedTags.some(item => item.en.toLowerCase() === tag.en.toLowerCase());
+              const safeEn = tag.en.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+              const safeKo = tag.ko.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+              return `
+                <button type="button" class="tag-btn ${isSelected ? 'selected' : ''}" onclick="toggleTag('${safeEn}', '${safeKo}')">
+                  <div class="tag-ko-row">
+                    <span class="tag-ko">${escapeHTML(tag.ko)}</span>
+                    ${isSelected ? '<span class="tag-check">✓</span>' : ''}
+                  </div>
+                  <span class="tag-en">${escapeHTML(tag.en)}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      `).join('');
+    }
+
+    function toggleTag(en, ko) {
+      const idx = state.selectedTags.findIndex(t => t.en.toLowerCase() === en.toLowerCase());
+      if (idx > -1) {
+        state.selectedTags.splice(idx, 1);
+      } else {
+        state.selectedTags.push({ en, ko, weight: 1.0 });
+      }
+      renderTagSections();
+      updateSelectedUI();
+    }
+
+    function handleCustomTagSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('customTagInput');
+      const raw = input.value.trim();
+      if (!raw) return;
+
+      const parts = raw.split(',').map(s => s.trim()).filter(Boolean);
+      let added = 0;
+      parts.forEach(p => {
+        if (!state.selectedTags.some(t => t.en.toLowerCase() === p.toLowerCase())) {
+          state.selectedTags.push({ en: p, ko: '직접 입력', weight: 1.0 });
+          added++;
+        }
+      });
+
+      input.value = '';
+      if (added > 0) {
+        renderTagSections();
+        updateSelectedUI();
+        showToast(`${added}개의 태그가 추가되었습니다.`);
+      } else {
+        showToast('이미 선택된 태그입니다.');
+      }
+    }
+
+    function adjustWeight(index, delta) {
+      const item = state.selectedTags[index];
+      if (!item) return;
+      let next = Math.round((item.weight + delta) * 10) / 10;
+      if (next < 0.5) next = 0.5;
+      if (next > 2.0) next = 2.0;
+      item.weight = next;
+      updateSelectedUI();
+    }
+
+    function moveTag(index, dir) {
+      const target = index + dir;
+      if (target < 0 || target >= state.selectedTags.length) return;
+      const tmp = state.selectedTags[index];
+      state.selectedTags[index] = state.selectedTags[target];
+      state.selectedTags[target] = tmp;
+      updateSelectedUI();
+    }
+
+    function removeSelectedTag(index) {
+      state.selectedTags.splice(index, 1);
+      renderTagSections();
+      updateSelectedUI();
+    }
+
+    function clearAllTags() {
+      if (state.selectedTags.length === 0) return;
+      state.selectedTags = [];
+      renderTagSections();
+      updateSelectedUI();
+      showToast('선택된 태그가 초기화되었습니다.');
+    }
+
+    function applyPreset() {
+      const presets = [
+        { en: 'masterpiece', ko: '걸작', weight: 1.0 },
+        { en: 'best quality', ko: '최고 품질', weight: 1.0 },
+        { en: 'absurdres', ko: '초고해상도', weight: 1.0 },
+        { en: 'intricate details', ko: '정교한 디테일', weight: 1.0 }
+      ];
+      let added = 0;
+      presets.slice().reverse().forEach(p => {
+        if (!state.selectedTags.some(t => t.en.toLowerCase() === p.en.toLowerCase())) {
+          state.selectedTags.unshift({ ...p });
+          added++;
+        }
+      });
+      renderTagSections();
+      updateSelectedUI();
+      showToast(added > 0 ? '고품질 기본 태그가 추가되었습니다.' : '이미 모두 추가되어 있습니다.');
+    }
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      state.searchQuery = '';
+      document.getElementById('clearSearchBtn').style.display = 'none';
+      renderCategoryTabs();
+      renderSubCategoryBar();
+      renderTagSections();
+    }
+
+    function updateSelectedUI() {
+      const list = document.getElementById('selectedTagsList');
+      const badge = document.getElementById('selectedCountBadge');
+      badge.textContent = `${state.selectedTags.length}개`;
+
+      if (state.selectedTags.length === 0) {
+        list.innerHTML = `<span class="empty-chips-msg">위 목록에서 원하는 태그를 클릭하면 이곳에 순서대로 추가됩니다.</span>`;
+        updatePromptOutput();
+        return;
+      }
+
+      list.innerHTML = state.selectedTags.map((item, idx) => {
+        const hasW = item.weight !== 1.0;
+        const label = hasW ? `(${item.en}:${item.weight.toFixed(1)})` : item.en;
+        return `
+          <div class="chip ${hasW ? 'weighted' : ''}">
+            <button type="button" class="chip-mini-btn" onclick="moveTag(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>◀</button>
+            <span class="chip-text">${escapeHTML(label)}</span>
+            <button type="button" class="chip-mini-btn" onclick="adjustWeight(${idx}, -0.1)">-</button>
+            <button type="button" class="chip-mini-btn" onclick="adjustWeight(${idx}, 0.1)">+</button>
+            <button type="button" class="chip-mini-btn" onclick="moveTag(${idx}, 1)" ${idx === state.selectedTags.length - 1 ? 'disabled' : ''}>▶</button>
+            <button type="button" class="chip-del-btn" onclick="removeSelectedTag(${idx})">✕</button>
+          </div>
+        `;
+      }).join('');
+
+      updatePromptOutput();
+    }
+
+    function updatePromptOutput() {
+      const textarea = document.getElementById('finalPromptTextarea');
+      let sep = document.getElementById('separatorSelect').value;
+      if (sep === '\\n') sep = '\n';
+
+      textarea.value = state.selectedTags.map(item =>
+        item.weight === 1.0 ? item.en : `(${item.en}:${item.weight.toFixed(1)})`
+      ).join(sep);
+    }
+
+    async function copyPromptToClipboard() {
+      const textarea = document.getElementById('finalPromptTextarea');
+      const text = textarea.value;
+      if (!text.trim()) {
+        showToast('먼저 태그를 선택해주세요!');
+        return;
+      }
+
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          showToast('프롬프트가 복사되었습니다!');
+          return;
+        }
+      } catch (e) {}
+
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.style.position = 'fixed';
+      temp.style.left = '-9999px';
+      temp.setAttribute('readonly', '');
+      document.body.appendChild(temp);
+
+      const range = document.createRange();
+      range.selectNodeContents(temp);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      temp.setSelectionRange(0, 999999);
+
+      const ok = document.execCommand('copy');
+      document.body.removeChild(temp);
+      sel.removeAllRanges();
+
+      showToast(ok ? '프롬프트가 복사되었습니다!' : '아래 창을 길게 눌러 복사해주세요.');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderCategoryTabs();
+      renderSubCategoryBar();
+      renderTagSections();
+      updateSelectedUI();
+
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value.trim().toLowerCase();
+        document.getElementById('clearSearchBtn').style.display = state.searchQuery ? 'block' : 'none';
+        renderCategoryTabs();
+        renderSubCategoryBar();
+        renderTagSections();
+      });
+    });
+  </script>
+</body>
+</html>

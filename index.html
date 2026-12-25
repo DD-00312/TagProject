@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Tag Project</title>
+  <style>
+    :root {
+      --bg-body: #0b101b; --bg-card: #151e32; --bg-btn: #1e293b; --bg-btn-hover: #293548;
+      --bg-input: #090d16; --border: #2c384f; --border-strong: #3e4e6c; --accent: #6366f1;
+      --accent-hover: #818cf8; --accent-bg: rgba(99, 102, 241, 0.22); --accent-border: #818cf8;
+      --text-main: #f1f5f9; --text-sub: #94a3b8; --text-dim: #64748b; --green: #34d399;
+      --rose: #fb7185;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { width: 100%; min-height: 100vh; background: var(--bg-body); color: var(--text-main); font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; line-height: 1.4; }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    .top-sticky-wrap { position: sticky; top: 0; z-index: 30; background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+    .header-inner { max-width: 1280px; margin: 0 auto; padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand-box { display: flex; align-items: center; gap: 10px; }
+    .brand-logo { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, #4f46e5, #9333ea); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; color: #fff; flex-shrink: 0; }
+    .brand-title { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .brand-title span.accent { color: var(--accent-hover); }
+    .brand-badge { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 999px; background: var(--accent-bg); color: #c7d2fe; border: 1px solid rgba(129, 140, 248, 0.4); }
+    .brand-sub { font-size: 11px; font-family: ui-monospace, monospace; color: var(--text-sub); margin-top: 1px; }
+    .search-row { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 240px; max-width: 540px; }
+    .search-wrap { position: relative; flex: 1; }
+    .search-input { width: 100%; background: var(--bg-input); border: 1px solid var(--border-strong); border-radius: 10px; padding: 8px 32px 8px 12px; font-size: 13px; outline: none; }
+    .search-input:focus { border-color: var(--accent); }
+    .btn-clear-search { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-sub); font-size: 14px; cursor: pointer; display: none; }
+    .btn-preset { background: var(--bg-btn); border: 1px solid var(--border-strong); color: #c7d2fe; font-size: 12px; font-weight: 600; padding: 8px 12px; border-radius: 10px; cursor: pointer; white-space: nowrap; }
+    .nav-inner { max-width: 1280px; margin: 0 auto; padding: 0 16px 10px 16px; }
+    .main-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; }
+    .main-tabs::-webkit-scrollbar { display: none; }
+    .main-tab-btn { background: var(--bg-btn); border: 1px solid var(--border); color: var(--text-sub); font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 10px; cursor: pointer; white-space: nowrap; }
+    .main-tab-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .sub-tabs { display: flex; gap: 6px; overflow-x: auto; padding-top: 8px; border-top: 1px solid rgba(44, 56, 79, 0.7); scrollbar-width: none; }
+    .sub-tabs::-webkit-scrollbar { display: none; }
+    .sub-tab-btn { background: var(--bg-input); border: 1px solid var(--border); color: var(--text-sub); font-size: 11px; font-weight: 500; padding: 4px 10px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+    .sub-tab-btn.active { background: var(--accent-bg); border-color: var(--accent-border); color: #e0e7ff; }
+    .main-container { max-width: 1280px; margin: 0 auto; padding: 16px 16px 350px 16px; }
+
+    .smart-box { background: linear-gradient(135deg, rgba(79, 70, 229, 0.14), rgba(147, 51, 234, 0.12)); border: 1px solid rgba(129, 140, 248, 0.45); border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; }
+    .smart-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .smart-title { font-size: 13px; font-weight: 700; color: #e0e7ff; }
+    .smart-form { display: flex; gap: 8px; flex-wrap: wrap; }
+    .smart-input { flex: 1; min-width: 220px; background: var(--bg-input); border: 1px solid var(--border-strong); border-radius: 9px; padding: 8px 12px; font-size: 13px; outline: none; }
+    .smart-input:focus { border-color: var(--accent-hover); }
+    .btn-smart-run { background: linear-gradient(135deg, #6366f1, #8b5cf6); border: none; color: #fff; font-size: 13px; font-weight: 700; padding: 8px 14px; border-radius: 9px; cursor: pointer; white-space: nowrap; }
+    .btn-smart-run:disabled { opacity: 0.6; cursor: wait; }
+
+    .custom-bar { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; margin-bottom: 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .custom-bar-label { font-size: 13px; font-weight: 600; color: #cbd5e1; }
+    .custom-form { display: flex; gap: 8px; flex: 1; min-width: 220px; max-width: 500px; }
+    .custom-input { flex: 1; background: var(--bg-input); border: 1px solid var(--border-strong); border-radius: 9px; padding: 7px 11px; font-size: 13px; outline: none; }
+    .btn-add-custom { background: var(--bg-btn-hover); border: 1px solid var(--border-strong); color: #fff; font-size: 13px; font-weight: 600; padding: 7px 14px; border-radius: 9px; cursor: pointer; white-space: nowrap; }
+
+    .tag-section { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 16px; position: relative; }
+    .section-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .section-title-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .section-title { font-size: 14px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 6px; }
+    .section-count { font-size: 12px; font-weight: 400; color: var(--text-sub); }
+
+    /* 커스텀 드롭다운 UI */
+    .sec-color-wrap { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .c-dd { position: relative; display: inline-block; }
+    .c-dd-btn { display: inline-flex; align-items: center; justify-content: space-between; gap: 7px; min-width: 96px; background: var(--bg-input); border: 1px solid var(--border-strong); color: var(--text-sub); font-size: 11px; font-weight: 600; padding: 5px 9px; border-radius: 8px; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+    .c-dd-btn:hover { border-color: var(--accent-hover); background: #0f1626; }
+    .c-dd-btn.has-val { border-color: var(--accent-border); background: var(--accent-bg); color: #f1f5f9; }
+    .c-dd-btn.open { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25); }
+    .c-dd-label { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .c-dd-dot { width: 10px; height: 10px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.35); flex-shrink: 0; }
+    .c-dd-arrow { font-size: 9px; color: var(--text-sub); transition: transform 0.15s; }
+    .c-dd-btn.open .c-dd-arrow { transform: rotate(180deg); color: #e0e7ff; }
+
+    .c-dd-menu { position: absolute; top: calc(100% + 5px); left: 0; z-index: 45; width: 146px; max-height: 215px; overflow-y: auto; background: #0f172a; border: 1px solid var(--border-strong); border-radius: 10px; padding: 4px; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.75); display: none; }
+    .c-dd-menu.open { display: block; }
+    .c-dd-menu::-webkit-scrollbar { width: 5px; }
+    .c-dd-menu::-webkit-scrollbar-track { background: transparent; }
+    .c-dd-menu::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+    .c-dd-item { width: 100%; display: flex; align-items: center; gap: 7px; background: transparent; border: none; color: var(--text-main); font-size: 11px; font-weight: 500; padding: 6px 8px; border-radius: 7px; text-align: left; cursor: pointer; }
+    .c-dd-item:hover { background: var(--bg-btn-hover); }
+    .c-dd-item.selected { background: var(--accent-bg); color: #e0e7ff; font-weight: 700; }
+
+    .sec-color-clear { background: rgba(251, 113, 133, 0.1); border: 1px solid rgba(251, 113, 133, 0.45); color: var(--rose); font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 7px; cursor: pointer; }
+
+    .tags-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    @media (min-width: 640px) { .tags-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (min-width: 900px) { .tags-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+    .tag-btn { background: var(--bg-btn); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; text-align: left; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; gap: 3px; }
+    .tag-btn:hover { background: var(--bg-btn-hover); border-color: var(--border-strong); }
+    .tag-btn.selected { background: var(--accent-bg); border-color: var(--accent-border); }
+    .tag-ko-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 4px; width: 100%; }
+    .tag-ko { font-size: 12px; font-weight: 600; color: var(--text-main); word-break: keep-all; }
+    .tag-btn.selected .tag-ko { color: #e0e7ff; }
+    .tag-check { font-size: 11px; color: var(--accent-hover); font-weight: 700; flex-shrink: 0; }
+    .tag-en { font-size: 11px; font-family: ui-monospace, monospace; color: var(--text-sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width: 100%; }
+    .tag-btn.selected .tag-en { color: #c7d2fe; }
+    .bottom-dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: rgba(15, 23, 42, 0.97); backdrop-filter: blur(12px); border-top: 1px solid var(--border-strong); box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.65); }
+    .dock-inner { max-width: 1280px; margin: 0 auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; }
+    .dock-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .dock-title-wrap { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+    .count-badge { background: var(--accent-bg); color: #c7d2fe; border: 1px solid rgba(129, 140, 248, 0.4); font-size: 11px; padding: 2px 8px; border-radius: 999px; }
+    .dock-controls { display: flex; align-items: center; gap: 8px; }
+    .sep-box { display: flex; align-items: center; gap: 4px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; font-size: 11px; color: var(--text-sub); }
+    .sep-select { background: transparent; border: none; color: var(--text-main); font-size: 11px; font-weight: 600; outline: none; }
+    .btn-reset-all { background: rgba(251, 113, 133, 0.12); border: 1px solid rgba(251, 113, 133, 0.35); color: var(--rose); font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 8px; cursor: pointer; }
+    .selected-chips-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 38px; max-height: 92px; overflow-y: auto; }
+    .empty-chips-msg { font-size: 12px; color: var(--text-dim); }
+    .chip { display: inline-flex; align-items: center; gap: 4px; background: var(--bg-btn); border: 1px solid var(--border-strong); border-radius: 8px; padding: 4px 6px; font-size: 12px; }
+    .chip.weighted { border-color: var(--accent-border); background: rgba(79, 70, 229, 0.25); }
+    .chip-text { font-family: ui-monospace, monospace; font-weight: 600; padding: 0 4px; }
+    .chip-mini-btn { background: var(--bg-input); border: 1px solid var(--border); color: var(--text-sub); border-radius: 5px; padding: 1px 6px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .chip-mini-btn:disabled { opacity: 0.3; }
+    .chip-del-btn { background: none; border: none; border-left: 1px solid var(--border); color: var(--rose); padding: 0 4px 0 6px; margin-left: 2px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .output-row { display: flex; gap: 8px; align-items: stretch; }
+    .output-textarea { flex: 1; background: var(--bg-input); border: 1px solid var(--border-strong); border-radius: 10px; padding: 8px 12px; font-family: ui-monospace, monospace; font-size: 12px; color: var(--green); resize: none; outline: none; }
+    .btn-copy { background: linear-gradient(135deg, #4f46e5, #7c3aed); border: none; border-radius: 10px; color: #fff; font-size: 13px; font-weight: 700; padding: 0 18px; cursor: pointer; white-space: nowrap; }
+    .toast-box { position: fixed; top: 16px; right: 16px; left: 16px; max-width: 540px; margin: 0 auto; z-index: 50; background: #0f172a; border: 1px solid var(--green); color: #fff; font-size: 12px; font-weight: 600; padding: 11px 14px; border-radius: 10px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65); opacity: 0; pointer-events: none; transition: opacity 0.2s; line-height: 1.45; }
+    .toast-box.show { opacity: 1; }
+    .empty-search { text-align: center; padding: 48px 16px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; display: none; }
+  </style>
+</head>
+<body>
+  <div class="top-sticky-wrap">
+    <div class="header-inner">
+      <div class="brand-box">
+        <div class="brand-logo">#</div>
+        <div>
+          <div class="brand-title">Tag <span class="accent">Project</span> <span class="brand-badge" id="totalTagCountBadge">FULL</span></div>
+          <div class="brand-sub">DD-00312 / 2026-12-25</div>
+        </div>
+      </div>
+      <div class="search-row">
+        <div class="search-wrap">
+          <input type="text" id="searchInput" class="search-input" placeholder="한글 뜻 또는 영문 태그 검색...">
+          <button type="button" id="clearSearchBtn" class="btn-clear-search" onclick="clearSearch()">✕</button>
+        </div>
+        <button type="button" class="btn-preset" onclick="applyPreset()">⚡ 기본 고품질</button>
+      </div>
+    </div>
+    <div class="nav-inner">
+      <div id="categoryTabs" class="main-tabs"></div>
+      <div id="subCategoryBar" class="sub-tabs"></div>
+    </div>
+  </div>
+
+  <main class="main-container">
+    <div class="smart-box">
+      <div class="smart-header">
+        <div class="smart-title">✨ 한국어 장면 문장 → 자동 태그 변환</div>
+      </div>
+      <form class="smart-form" onsubmit="handleSmartSceneSubmit(event)">
+        <input type="text" id="smartSceneInput" class="smart-input" placeholder="장면 묘사를 입력하세요 (없는 단어는 자동으로 영문 번역됩니다)">
+        <button type="submit" id="smartRunBtn" class="btn-smart-run">✨ 맞춤 태그 추출</button>
+      </form>
+    </div>
+
+    <div class="custom-bar">
+      <div class="custom-bar-label">+ 직접 영문 태그 추가</div>
+      <form class="custom-form" onsubmit="handleCustomTagSubmit(event)">
+        <input type="text" id="customTagInput" class="custom-input" placeholder="영문 태그 입력 (쉼표로 구분 가능)">
+        <button type="submit" class="btn-add-custom">추가</button>
+      </form>
+    </div>
+
+    <div id="tagsContainer"></div>
+    <div id="emptySearchState" class="empty-search">
+      <p style="font-size:14px; font-weight:600; margin-bottom:6px;">일치하는 태그가 없습니다.</p>
+      <button type="button" class="btn-preset" onclick="clearSearch()">검색 초기화</button>
+    </div>
+  </main>
+
+  <section class="bottom-dock">
+    <div class="dock-inner">
+      <div class="dock-top">
+        <div class="dock-title-wrap">
+          <span>선택된 태그</span>
+          <span id="selectedCountBadge" class="count-badge">0개</span>
+        </div>
+        <div class="dock-controls">
+          <div class="sep-box">
+            <span>구분자:</span>
+            <select id="separatorSelect" class="sep-select" onchange="updatePromptOutput()">
+              <option value=", ">쉼표+공백 (, )</option>
+              <option value=",">쉼표 (,)</option>
+              <option value=" ">공백 ( )</option>
+              <option value="NEWLINE">줄바꿈</option>
+            </select>
+          </div>
+          <button type="button" class="btn-reset-all" onclick="clearAllTags()">초기화</button>
+        </div>
+      </div>
+      <div id="selectedTagsList" class="selected-chips-wrap">
+        <span class="empty-chips-msg">위 목록에서 태그를 클릭하거나 문장을 입력하면 이곳에 모입니다.</span>
+      </div>
+      <div class="output-row">
+        <textarea id="finalPromptTextarea" class="output-textarea" rows="2" readonly placeholder="조합된 영문 프롬프트..."></textarea>
+        <button type="button" class="btn-copy" onclick="copyPromptToClipboard()">📋 복사</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="toastBox" class="toast-box"></div>
+
+  <script>
+    const RAW_DATA = [
+      ['subject', '인물 · 체형 · 피부 · 인외', [
+        ['count', '인원 · 성별', '단독 인물|solo,여성 1명|1girl,남성 1명|1boy,남녀 커플 (HL)|hetero,커플|couple,여성 2명|2girls,남성 2명|2boys,다수 여성|multiple girls,다수 남성|multiple boys,군중|crowd,중성적 외모|androgynous,미소년|bishounen,소녀/아이|child'],
+        ['build', '체형 · 근육 · 키', '슬렌더|slender,탄탄한 체형|toned,근육질|muscular,근육질 남성|muscular male,근육질 여성|muscular female,거구/우람함|bara,넓은 어깨|broad shoulders,복근|abs,대흉근|pectorals,통통함|plump,풍만함|curvy,아담함|petite,장신|tall,키 차이|height difference'],
+        ['skin', '피부 · 흉터 · 타투', '창백한 피부|pale skin,하얀 피부|fair skin,구릿빛 태닝|tan,어두운 피부|dark skin,선탠 자국|tanlines,윤기 피부|glossy skin,땀 젖은 피부|sweaty skin,주근깨|freckles,점|mole,목에 점|mole on neck,흉터|scar,가슴 흉터|scar on chest,팔 흉터|scar on arm,붕대|bandages,반창고|bandaid,문신/타투|tattoo,마법 각인|body markings'],
+        ['kemono', '귀 · 뿔 · 꼬리 · 날개', '엘프 귀|pointy ears,고양이 귀|cat ears,고양이 꼬리|cat tail,늑대/개 귀|wolf ears,늑대 꼬리|wolf tail,여우 귀|fox ears,여우 꼬리|fox tail,다중 꼬리|multiple tails,토끼 귀|rabbit ears,악마 뿔|demon horns,용 뿔|dragon horns,부러진 뿔|broken horn,악마 꼬리|demon tail,천사 날개|angel wings,검은 날개|black wings,악마 날개|demon wings,헤일로|halo,인외/몬스터|monster']
+      ]],
+      ['face', '표정 · 눈 · 수염 · 만화기호', [
+        ['eye_style', '눈 형태 · 동공', '동공 없음|no pupils,죽은 눈|empty eyes,뱅글 눈|ringed eyes,별 동공|star-shaped pupils,하트 동공|heart-shaped pupils,뱀 눈/세로동공|slit pupils,역안(검은흰자)|black sclera,지토메(지긋이)|jitome,순한 눈(처짐)|tareme,올라간 눈|tsurime,삼백안|sanpaku,빛나는 눈|glowing eyes,오드아이|heterochromia'],
+        ['eye_open', '눈 뜨기 · 감기', '반쯤 감음|half-closed eyes,가늘게 뜬 눈|narrowed eyes,동공 수축|constricted pupils,동공 확대|dilated pupils,윙크|one eye closed,짝짝이 눈|uneven eyes,눈 감음|closed eyes,눈 크게 뜸|wide-eyed,실눈|squinting,게슴츠레한 눈|bedroom eyes'],
+        ['brows', '눈썹 모양', '처진 눈썹|raised inner eyebrows,올라간 눈썹|raised eyebrows,완전 V자 눈썹|v-shaped eyebrows,한쪽 눈썹 올림|raised eyebrow,미간 주름|furrowed brow,짙은 눈썹|thick eyebrows,짧은 마로눈썹|short eyebrows'],
+        ['mouth', '입 모양 · 기본 표정', '닫힌 입|closed mouth,뾰루퉁한 입|pout,이를 악다묾|clenched teeth,입술 핥음|licking lips,약간 벌어짐|parted lips,벌린 입|open mouth,입 벌리고 웃다|:d,혀 내밂|tongue out,네모난 입|rectangular mouth,미소|smile,능글미소|smirk,씩 웃음|grin,사악한 웃음|evil grin,찌푸린 입|frown,물결 입|wavy mouth,송곳니|fangs,무표정|expressionless,화남|angry,슬픔|sad,놀람|surprised,당황|confused,경멸|disgust'],
+        ['beard', '눈가 · 특징 · 수염', '다크서클|dark circles,눈 밑 그늘|bags under eyes,눈화장|eyeshadow,아이라인|eyeliner,긴 속눈썹|long eyelashes,립스틱|lipstick,눈물점|mole under eye,얼굴 흉터|scar on face,수염|beard,옅은 수염|beard stubble,턱라인 수염|chinstrap beard,염소 수염|goatee,옅은 염소수염|goatee stubble,콧수염|mustache,옅은 콧수염|mustache stubble,얇은 콧수염|pencil mustache,말린 콧수염|handlebar mustache,구레나룻|sideburns,수염 자국|stubble,면도 자국|sparse stubble,묶은 수염|tied beard,땋은 수염|braided beard,연령 상승|aged up,중년 남성|mature male,노인 남성|old man,고령자|senior man,주름진 피부|wrinkled skin,광대뼈 강조|cheekbones'],
+        ['symbols', '만화 기호 · 이펙트', '홍조|blush,홍조 스티커|blush stickers,코피|nosebleed,화남 핏줄|anger vein,^^^ 기호|^^^,+++ 기호|+++,알아챔 선|notice lines,외침 선|shout lines,눈물|tears,폭포 눈물|crying,땀|sweat,침|saliva,침 흘림|drooling,늘어지는 침|saliva trail,피|blood,거친 입김|heavy breathing,한숨 기호|puff of air,졸림/어지럼 기호|squeans,움찔거림|twitching,부들부들 떨림|trembling,속도선|speed lines,강조선|emphasis lines,튀는 땀방울|flying sweatdrops,얼굴 그늘짐|shaded face,말풍선|spoken,우울 실타래|squiggle']
+      ]],
+      ['hair', '헤어스타일 · 머리색', [
+        ['h_len', '길이 · 위치', '숏컷|short hair,중단발|medium hair,긴 머리|long hair,초장발|very long hair,방풍구 머리|hair intakes,앞머리|bangs,옆머리|sidelocks,어깨 걸친 머리|hair over shoulder,목에 두른 머리|hair scarf,가슴 가린 머리|hair over breasts,흩날리는 머리|floating hair,바람 날리는 머리|windblown hair'],
+        ['h_form', '전체 머리 형태', '생머리|straight hair,파마머리|curly hair,웨이브/곱슬|wavy hair,드릴머리|drill hair,헝클어진 머리|messy hair,스파이키 헤어|spiked hair,포인티(뿔) 머리|pointy hair,뻗친 머리|hair flaps,폭신한 머리|fluffy hair,젖은 머리|wet hair,윤기 머릿결|shiny hair'],
+        ['bangs', '앞머리 (Bangs)', '아치형 앞머리|arched bangs,비대칭 앞머리|asymmetrical bangs,일자 앞머리|blunt bangs,히메컷|hime cut,땋은 앞머리|braided bangs,X자 앞머리|crossed bangs,시스루 앞머리|wispy bangs,처피뱅|choppy bangs,대각선 앞머리|diagonal bangs,짧은 앞머리|short bangs,눈 사이 앞머리|hair between eyes,한쪽 눈 가림|hair over one eye,양쪽 눈 가림|hair over eyes,눈 완전히 가림|hidden eyes,머리 사이 눈 비침|eyes visible through hair,쓸린 앞머리|swept bangs,가르마 앞머리|parted bangs,커튼 앞머리|curtained hair,이마 노출|forehead,V자 이마라인|widow\'s peak,넘긴 머리|comb over,올백|hair slicked back,묶어 넘긴 머리|hair pulled back,사과머리|bangs pinned back'],
+        ['tied', '묶은 머리 · 특수', '포니테일|ponytail,하이 포니테일|high ponytail,로우 포니테일|low ponytail,트윈테일|twintails,옆 반묶음|side up,반묶음|half updo,당고머리|hair bun,양갈래 당고|double bun,원뿔 당고|cone hair bun,상투/정수리 묶음|topknot,경단머리|hair rings,땋은 머리|braid,양갈래 땋기|twin braids,왕관 땋기|crown braid,땋은 번|braided bun,리본 머리|bow-shaped hair,바보털|ahoge,더듬이 머리|antenna hair,낮게 묶은 옆머리|low-tied sidelocks,낮게 묶은 긴머리|low-tied long hair,드레드락|dreadlocks'],
+        ['shaved', '민머리 · 세운머리 · 단발', '대머리|bald,탈모/M자|balding,삭발|shaved head,반삭|buzz cut,스포츠 헤어|crew cut,언더컷/투블럭|undercut,사이드컷|sidecut,모히칸|mohawk,포호크|faux hawk,퀴프|quiff,플랫탑|flattop,퐁파두르|pompadour,픽시컷|pixie cut,바가지머리|bowl cut,울프컷|wolf cut,멀릿(병지컷)|mullet,보브컷(단발)|bob cut,인버티드 보브|inverted bob'],
+        ['dye', '염색 부위 · 패턴', '끝부분 염색|colored tips,안쪽 염색|colored inner hair,그라데이션 염색|gradient hair,반반 염색|split-color hair,브릿지/줄무늬|streaked hair,다색 염색|multicolored hair,투톤 헤어|two-tone hair']
+      ]],
+      ['clothes', '의상 · 레이어링 · 갑옷 · 신발', [
+        ['tops_inner', '이너 · 셔츠 · 튜닉', '러플 셔츠|ruffled shirt,퍼프 소매 셔츠|puffy-sleeved shirt,레이스업 셔츠|lace-up shirt,중세 튜닉|tunic,오프숄더 블라우스|off-shoulder blouse,하이넥 이너|high-neck inner,와이셔츠|collared shirt,셔츠|shirt,블라우스|blouse,스웨터/니트|sweater,크롭탑|crop top,탱크탑|tank top'],
+        ['mid_layer', '코르셋 · 조끼 · 흉갑', '가죽 코르셋|leather corset,코르셋|corset,언더버스트 코르셋|underbust corset,오버버스트 코르셋|overbust corset,뷔스티에|bustier,판금 흉갑|breastplate,가죽 갑옷|leather armor,사슬 갑옷|chainmail,가죽 조끼|leather vest,퀼팅 갬비슨|gambeson,허리 갑옷(타셋)|tassets,조끼|vest'],
+        ['outerwear', '자켓 · 로브 · 겉옷', '연미복 자켓|tailcoat,볼레로|bolero,나폴레옹 자켓|military jacket,마법사 로브|robe,열린 로브|open robe,트렌치코트|trench coat,롱코트|coat,정장 자켓|suit jacket,가죽 자켓|leather jacket,가디건|cardigan,후드티|hoodie'],
+        ['cape_shoulder', '망토 · 케이프 · 견갑', '케이프|cape,숏 케이프|short cape,롱 망토|long cape,후드 망토|hooded cloak,한쪽 어깨 망토|side cape,모피 망토|fur-trimmed cape,찢어진 망토|tattered cape,어깨 갑옷(견갑)|pauldrons,숄더 아머|shoulder armor,망토 버클/체인|cape clasp'],
+        ['full_outfit', '드레스 · 제복 · 한벌 의상', '볼 가운|ball gown,코르셋 드레스|corset dress,드레스|dress,이브닝 드레스|evening gown,고딕 로리타|gothic lolita,판금 풀아머|plate armor,갑옷|armor,귀족 복식|aristocrat clothes,사제복|priest,수녀복|habit,군복/제복|military uniform,정장/수트|suit,메이드복|maid,집사복|butler,기모노/유카타|kimono,한복|hanbok,치파오|china dress,바디수트|bodysuit'],
+        ['bottoms', '하의 · 판타지 팬츠 · 스커트', '가죽 바지|leather pants,승마 바지|breeches,하렘 팬츠|harem pants,바지/슬랙스|pants,정장 바지|dress pants,청바지|jeans,반바지|shorts,슬릿 롱스커트|slit long skirt,언밸런스 스커트|asymmetrical skirt,오버스커트|overskirt,갑옷 치마|armored skirt,롱스커트|long skirt,주름치마|pleated skirt,미니스커트|miniskirt'],
+        ['waist_gear', '벨트 · 하네스 · 장구류', '가죽 벨트|leather belt,벨트|belt,이중 벨트|double belt,코르셋 벨트|corset belt,가슴 하네스|chest harness,다리 하네스|thigh harness,허리 파우치|waist pouch,검집/칼집|scabbard,허리 체인|waist chain,새시/허리띠|sash,멜빵/서스펜더|suspenders'],
+        ['footwear', '부츠 · 신발 · 각반', '부츠|boots,레이스업 부츠|lace-up boots,버클 부츠|buckle boots,니하이 부츠|knee boots,사이하이 부츠|thighhigh boots,판금 그리브|greaves,앵클 부츠|ankle boots,전투화/워커|combat boots,하이힐|high heels,메리제인 구두|mary janes,구두/로퍼|loafers,샌들|sandals,맨발|barefoot'],
+        ['c_state', '의상 상태 · 연출', '단추 풀린 셔츠|unbuttoned shirt,어깨에 걸친 자켓|jacket on shoulders,앞섬 열린 자켓|open jacket,한쪽 어깨 드러남|off shoulder,쇄골 노출|collarbone,헐렁한 옷|loose clothes,밀착된 옷|tight clothes,젖은 옷|wet clothes,찢어진 옷|torn clothes,옷 주름 디테일|clothes folds']
+      ]],
+      ['parts', '카라 · 소매 · 장갑 · 소품', [
+        ['collar', '목 · 카라 · 타이', '일반 셔츠 카라|wing collar,윙팁 카라|wingtip collar,턱받이 카라|bib collar,쇄골 덮는 카라|puritan collar,깃 세운 카라|popped collar,목티(터틀넥)|turtleneck,차이나 카라|mandarin collar,라운드넥|round collar,V넥|v-neck,스톨|stole,숄|shawl,애스콧 타이|ascot,깃털 목도리|feather boa,크로스 타이|cross tie,볼로 타이|bolo tie,목걸이 끈(사원증)|lanyard,분리된 카라|detached collar,초커|choker,넥타이|necktie,느슨한 넥타이|loose necktie,나비넥타이|bowtie,목도리/스카프|scarf'],
+        ['slv_len', '소매 길이 · 기본', '민소매|sleeveless,반팔|short sleeves,칠부 소매|sleeves past elbows,긴소매|long sleeves,손등 덮는 소매|sleeves past wrists,손가락 덮는 소매|sleeves past fingers,겹쳐 입은 소매|layered sleeves,긴팔 위 반팔|short over long sleeves'],
+        ['slv_sty', '소매 형태 · 장식', '퍼프 소매|puffy sleeves,줄리엣 소매|juliet sleeves,슬래시 퍼프|puff and slash sleeves,어깨 드러난 퍼프|puffy detached sleeves,넓은 소매|wide sleeves,종 모양 소매|bell sleeves,후리소데 소매|furisode sleeves,전체 부푼 긴소매|puffy long sleeves,털 달린 소매|fur-trimmed sleeves,리본 달린 소매|ribbon-trimmed sleeves,X자 끈 소매|cross-laced sleeves,프릴 소매|frilled sleeves,압박 소매|compression sleeves,팔꿈치 보호 소매|elbow sleeves,망사 소매|fishnet sleeves,소매 커프스|sleeve cuffs,소매 접기|sleeves rolled up,소매 걷기|sleeves pushed up,분리된 소매|detached sleeves,찢어진 소매|torn sleeves'],
+        ['gloves', '장갑 형태 · 장식', '기본 장갑|gloves,검은 장갑|black gloves,하얀 장갑|white gloves,하프 글러브|half gloves,반장갑|fingerless gloves,일부 손가락 노출|partially fingerless gloves,리본 달린 장갑|glove bow,망사 장갑|fishnet gloves,레이스 장갑|lace gloves,끝이 접힌 장갑|fold-over gloves,털 달린 장갑|fur-trimmed gloves,끝 일자리본 장갑|ribbon-trimmed gloves,프릴 장갑|frilled gloves,동물 발바닥 장갑|paw gloves,브라이덜 건틀릿|bridal gauntlets,징 박힌 장갑|spiked gloves,갑옷 건틀릿|gauntlets,팔꿈치 롱장갑|elbow gloves'],
+        ['socks', '양말 · 스타킹 · 레그웨어', '팬티스타킹|pantyhose,검은 스타킹|black pantyhose,망사 스타킹|fishnet pantyhose,레깅스|leggings,사이하이 삭스|thighhighs,오버니삭스|over-kneehighs,니삭스|kneehighs,발목 양말|ankle socks,분리형 레깅스|detached leggings,발가락 없는 양말|toeless legwear,루즈삭스|loose socks,타비(일본 버선)|tabi,바비 삭스(접은양말)|bobby socks,가터벨트 끈|garter straps'],
+        ['items', '안경 · 모자 · 무기 · 소품', '안경|glasses,반무테 안경|semi-rimless eyewear,모노클|monocle,선글라스|sunglasses,안대|eyepatch,마스크|mask,피어싱|piercing,귀걸이|earrings,목걸이|necklace,반지|ring,손목시계|wristwatch,왕관/티아라|crown,모자|hat,후드 씀|hood up,헤드폰|headphones,장검|sword,쌍검|dual wielding,일본도/카타나|katana,단검|dagger,권총|handgun,쌍권총|dual guns,소총|rifle,마법 지팡이|staff,책|book,우산|umbrella,담배|cigarette,커피잔/찻잔|cup,스마트폰|smartphone,작은 행성|small planet']
+      ]],
+      ['pose', '자세 · 손동작 · 관계 연출', [
+        ['b_pose', '전신 · 상체 자세', '서 있음|standing,앉아 있음|sitting,왕좌에 앉음|sitting on throne,다리 꼬고 앉음|crossed legs,무릎 꿇음|kneeling,누워 있음|lying,천장 보고 누움|on back,엎드려 누움|on stomach,옆으로 누움|on side,몸 앞으로 숙임|leaning forward,몸 뒤로 기댐|leaning back,벽에 기댐|leaning against wall,고개 갸웃|head tilt,고개 숙임|head down,고개 젖힘|head back,걷기|walking,달리기|running,공중 부유 / 떠 있음|floating,역동적 포즈|dynamic pose'],
+        ['hands', '손 포즈 · 팔 동작', '양손 올리기|hands up,팔짱 낌|arms crossed,뒷짐 짐|arms behind back,주머니에 손|hands in pockets,허리에 손|hand on hip,턱에 손 괴기|hand on chin,입 가리기|hand over mouth,눈 가리기|hand over eye,얼굴 감싸기|hands on face,머리 만지기|hand in hair,가슴에 손 얹기|hand on chest,주먹 쥠|clenched hand,손가락 깍지|interlocked fingers,브이 사인|peace sign,손가락질|pointing,쉿 제스처|index finger raised,손 흔들기|waving,경례|salute,기도하는 손|praying,검 쥐기|holding sword,물건 쥐기 / 안고 있음|holding'],
+        ['duo', '2인 상호작용 · 구도', '손잡기|holding hands,포옹|hugging,백허그|hug from behind,등 맞대기|back-to-back,마주 보기|face-to-face,턱 잡기|chin grab,머리 쓰다듬기|headpat,무릎베개|lap pillow,어깨에 기대기|head on shoulder,멱살/옷깃 잡기|grabbing clothes,손목 잡기|grabbing wrist,춤추기|dancing,결투/싸움|fighting,좁은 공간에 끼어있음|tight space,서로 밀착됨|pressed together']
+      ]],
+      ['camera', '구도 · 시점 · POV · 포커스', [
+        ['shot', '샷 · 프레이밍', '초상화|portrait,익스트림 클로즈업|extreme close-up,클로즈업|close-up,바스트 샷|upper body,허리 위|waist up,미디엄 샷|medium shot,카우보이 샷|cowboy shot,전신|full body,와이드 샷|wide shot,더치 앵글|dutch angle,좌우 대칭|symmetrical,어안 렌즈|fisheye,얕은 심도|depth of field'],
+        ['angle', '카메라 앵글', '눈높이 정면|eye-level,하이 앵글(위에서)|from above,로우 앵글(아래에서)|from below,뒷모습|from behind,옆모습|from side,반측면(3/4)|three-quarter view,뒤돌아봄|looking back,탑뷰(수직 부감)|overhead shot'],
+        ['focus', '초점 Focus', '발 초점|foot focus,손 초점|hand focus,얼굴 초점|face focus,눈 초점|eye focus,남성 초점|male focus,여성 초점|female focus,동물 초점|animal focus,등/뒷모습 초점|back focus'],
+        ['gaze', '캐릭터 시선 Looking', '시청자 바라봄|looking at viewer,다른 곳 봄|looking away,옆을 봄|looking to the side,위 올려다봄|looking up,아래 내려다봄|looking down,거울 봄|looking at mirror,상대방 봄|looking at another,아이컨택|eye contact'],
+        ['pov', '1인칭 POV · 화면 연출', '1인칭 시점|pov,1인칭 손 보임|pov hands,여성 화자 시점|female pov,남성 화자 시점|male pov,데이트 1인칭|pov dating,주먹 날리기|incoming punch,총 겨누기|aiming at viewer,총 쏘기|firing at viewer,삿대질|pointing at viewer,선물 내밀기|incoming gift,손 뻗기|outstretched hand,카베동(벽치기)|kabedon on viewer,키스 시도|incoming kiss']
+      ]],
+      ['bg', '배경 · 조명 · 날씨 · 화풍', [
+        ['indoor', '배경 — 실내 · 건축 · 시즌', '단순 배경|simple background,흰색 배경|white background,검은색 배경|black background,그라데이션 배경|gradient background,실내|indoors,침실|bedroom,서재/도서관|library,왕좌/궁전|throne room,성당/교회|church,교실|classroom,카페|cafe,바/선술집|bar,기차/지하철 내부|train interior,창가|window,계단|stairs,발코니|balcony,크리스마스 트리|christmas tree,크리스마스 장식|christmas'],
+        ['outdoor', '배경 — 야외 · 우주 · 판타지', '야외|outdoors,우주|space,은하수|milky way,행성|planet,별자리 / 성운|nebula,도시 풍경|cityscape,네온 야경|night city,골목길|alley,옥상|rooftop,숲속|forest,나무 사이|between trees,꽃밭|flower field,벚꽃 나무|cherry blossoms,바다/해변|ocean,호수/수면|water,설원|snowfield,절벽/산 정상|cliff,폐허/유적|ruins,고성|castle,전장|battlefield'],
+        ['weather', '시간대 · 날씨 · 이펙트', '낮/맑음|day,노을/황혼|sunset,새벽/여명|dawn,밤|night,별밤|starry sky,보름달|full moon,비|rain,눈|snow,안개/연기|fog,흩날리는 꽃잎|falling petals,깃털|feathers,불꽃/화염|fire,불티/잿가루|embers,번개/전격|lightning,마법진|magic circle,빛 입자|light particles'],
+        ['light', '조명 · 명암 · 분위기', '영화 같은 조명|cinematic lighting,극적인 그림자|dramatic shadows,명암 대비(키아로스쿠로)|chiaroscuro,림 라이트|rim light,역광|backlighting,실루엣|silhouette,자연 햇빛|sunlight,나뭇잎 사이 햇살|dappled sunlight,빛내림|volumetric lighting,달빛|moonlight,네온 조명|neon lights,촛불 조명|candlelight,부드러운 조명|soft lighting,신비한 분위기|mystical'],
+        ['style', '화풍 · 렌더링 · 품질', '걸작|masterpiece,최고 품질|best quality,초고해상도|absurdres,고해상도|highres,정교한 디테일|intricate details,선명한 초점|sharp focus,임파스토|impasto,회화풍|painterly,수채화풍|watercolor,애니 채색|anime coloring,셀 식자 채색|cel shading,레트로 애니풍|retro artstyle,선화|lineart,스케치|sketch,흑백|monochrome,그레이스케일|greyscale,실사풍|photorealistic,빛망울(보케)|bokeh,모션 블러|motion blur,색수차|chromatic aberration,렌즈 플레어|lens flare']
+      ]]
+    ];
+
+    const COLOR_PALETTE = [
+      { id: 'black', ko: '검은색', hex: '#1e293b', hair: 'black hair', eye: 'black eyes', adj: 'black' },
+      { id: 'white', ko: '흰색', hex: '#f8fafc', hair: 'white hair', eye: 'white eyes', adj: 'white' },
+      { id: 'grey', ko: '회색', hex: '#64748b', hair: 'grey hair', eye: 'grey eyes', adj: 'grey' },
+      { id: 'silver', ko: '은색', hex: '#cbd5e1', hair: 'silver hair', eye: 'silver eyes', adj: 'silver' },
+      { id: 'gold', ko: '금색/노랑', hex: '#fbbf24', hair: 'blonde hair', eye: 'yellow eyes', adj: 'blonde' },
+      { id: 'red', ko: '붉은색', hex: '#ef4444', hair: 'red hair', eye: 'red eyes', adj: 'red' },
+      { id: 'crimson', ko: '진홍/크림슨', hex: '#991b1b', hair: 'dark red hair', eye: 'red eyes', adj: 'dark red' },
+      { id: 'blue', ko: '파란색', hex: '#3b82f6', hair: 'blue hair', eye: 'blue eyes', adj: 'blue' },
+      { id: 'navy', ko: '남색', hex: '#1e3a8a', hair: 'dark blue hair', eye: 'blue eyes', adj: 'dark blue' },
+      { id: 'light blue', ko: '하늘색', hex: '#7dd3fc', hair: 'light blue hair', eye: 'aqua eyes', adj: 'light blue' },
+      { id: 'green', ko: '초록색', hex: '#22c55e', hair: 'green hair', eye: 'green eyes', adj: 'green' },
+      { id: 'emerald', ko: '에메랄드', hex: '#059669', hair: 'green hair', eye: 'green eyes', adj: 'emerald' },
+      { id: 'purple', ko: '보라색', hex: '#9333ea', hair: 'purple hair', eye: 'purple eyes', adj: 'purple' },
+      { id: 'pink', ko: '분홍색', hex: '#f472b6', hair: 'pink hair', eye: 'pink eyes', adj: 'pink' },
+      { id: 'brown', ko: '갈색', hex: '#78350f', hair: 'brown hair', eye: 'brown eyes', adj: 'brown' },
+      { id: 'beige', ko: '베이지', hex: '#d6c7b2', hair: 'light brown hair', eye: 'amber eyes', adj: 'light brown' }
+    ];
+
+    const SMART_RULES = [
+      { keys: ['남자 두명', '남자 두 명', '남자 둘', '두 남자', '2남'], tags: ['2boys', 'multiple boys'] },
+      { keys: ['여자 두명', '여자 두 명', '여자 둘', '두 여자', '2여'], tags: ['2girls', 'multiple girls'] },
+      { keys: ['남녀', '커플', '남자 한명 여자 한명'], tags: ['1boy', '1girl', 'hetero'] },
+      { keys: ['남자 혼자', '남성 혼자', '1남', '남자 한명'], tags: ['1boy', 'solo'] },
+      { keys: ['여자 혼자', '여성 혼자', '1여', '여자 한명'], tags: ['1girl', 'solo'] },
+      { keys: ['크리스마스 트리들', '트리들', '크리스마스 트리'], tags: ['christmas tree', 'christmas', 'trees'] },
+      { keys: ['크리스마스', '성탄절'], tags: ['christmas'] },
+      { keys: ['사이에', '사이에 끼', '나무 사이'], tags: ['between trees'] },
+      { keys: ['끼어', '끼어있', '좁은 공간', '갇혀', '밀착'], tags: ['tight space', 'pressed together'] },
+      { keys: ['마주보고', '마주 보고', '서로 바라', '서로 보'], tags: ['face-to-face', 'looking at another'] },
+      { keys: ['인상을 쓰', '인상 쓰', '인상쓰', '찡그', '미간', '인상 쓰고'], tags: ['furrowed brow', 'frown', 'annoyed'] },
+      { keys: ['화난', '화가 나', '분노', '화냄'], tags: ['angry', 'v-shaped eyebrows', 'clenched teeth'] },
+      { keys: ['웃고', '웃음', '미소', '활짝'], tags: ['smile'] },
+      { keys: ['능글', '비웃', '썩소'], tags: ['smirk'] },
+      { keys: ['울고', '눈물', '울음'], tags: ['tears', 'crying'] },
+      { keys: ['부끄', '홍조', '얼굴이 붉'], tags: ['blush'] },
+      { keys: ['비 오', '비 맞', '비가 내리', '빗속'], tags: ['rain', 'wet clothes', 'wet hair'] },
+      { keys: ['눈 오', '눈 내리', '눈밭', '설원'], tags: ['snow', 'snowfield'] },
+      { keys: ['밤', '밤하늘', '야경'], tags: ['night'] },
+      { keys: ['노을', '석양', '해질녘'], tags: ['sunset'] },
+      { keys: ['숲', '숲속'], tags: ['forest'] },
+      { keys: ['카페'], tags: ['cafe', 'indoors'] },
+      { keys: ['교실', '학교'], tags: ['classroom', 'indoors'] },
+      { keys: ['침실', '침대', '방 안'], tags: ['bedroom', 'indoors'] },
+      { keys: ['성당', '교회'], tags: ['church', 'indoors'] },
+      { keys: ['폐허', '유적'], tags: ['ruins'] },
+      { keys: ['정장', '수트'], tags: ['suit'] },
+      { keys: ['코트', '트렌치'], tags: ['trench coat'] },
+      { keys: ['교복'], tags: ['gakuran'] },
+      { keys: ['안경'], tags: ['glasses'] },
+      { keys: ['고양이 귀', '네코미미'], tags: ['cat ears', 'cat tail'] },
+      { keys: ['엘프'], tags: ['pointy ears'] },
+      { keys: ['악마'], tags: ['demon horns', 'demon tail'] },
+      { keys: ['천사'], tags: ['angel wings', 'halo'] },
+      { keys: ['흑발', '검은 머리'], tags: ['black hair'] },
+      { keys: ['백발', '하얀 머리'], tags: ['white hair'] },
+      { keys: ['은발'], tags: ['silver hair'] },
+      { keys: ['금발', '노란 머리'], tags: ['blonde hair'] },
+      { keys: ['적발', '빨간 머리'], tags: ['red hair'] },
+      { keys: ['청발', '파란 머리'], tags: ['blue hair'] },
+      { keys: ['긴 머리', '장발'], tags: ['long hair'] },
+      { keys: ['짧은 머리', '숏컷'], tags: ['short hair'] },
+      { keys: ['포니테일', '묶은 머리'], tags: ['ponytail'] },
+      { keys: ['안아', '포옹', '껴안', '안고'], tags: ['hugging', 'holding'] },
+      { keys: ['백허그', '뒤에서 안'], tags: ['hug from behind'] },
+      { keys: ['손잡', '손을 잡'], tags: ['holding hands'] },
+      { keys: ['앉아', '앉은'], tags: ['sitting'] },
+      { keys: ['서 있', '서있', '서 있는'], tags: ['standing'] },
+      { keys: ['누워', '누운'], tags: ['lying'] },
+      { keys: ['떠 있', '떠있', '공중', '부유'], tags: ['floating'] },
+      { keys: ['우주'], tags: ['space', 'starry sky'] },
+      { keys: ['은하수'], tags: ['milky way'] },
+      { keys: ['작은 행성', '행성'], tags: ['small planet', 'planet'] },
+      { keys: ['신비한', '신비로운', '몽환'], tags: ['mystical', 'ethereal'] },
+      { keys: ['카베동', '벽치기'], tags: ['kabedon on viewer'] },
+      { keys: ['수염'], tags: ['beard'] }
+    ];
+
+    const FALLBACK_DICT = {
+      '치비': 'chibi', 'sd': 'chibi', '눈밭': 'snowfield', '눈 밭': 'snowfield', '눈': 'snow',
+      '굴러다니는': 'rolling', '굴러다니며': 'rolling', '구르는': 'rolling', '굴러': 'rolling',
+      '위': 'on', '위를': 'on', '위에': 'on', '사이': 'between', '사이에': 'between',
+      '산타': 'santa', '코스튬': 'costume', '산타복': 'santa costume', '입고': 'wearing', '입은': 'wearing',
+      '짜증': 'annoyed', '짜증이': 'annoyed', '화난': 'angry', '화': 'angry',
+      '뷰어': 'viewer', '뷰어를': 'looking at viewer', '보고': 'looking at', '보는': 'looking at',
+      '남자': 'boy', '남성': 'male', '여자': 'girl', '여성': 'female', '사람': 'person',
+      '한명': 'solo', '두명': 'two', '두': 'two', '둘': 'two', '큰': 'large', '작은': 'small',
+      '크리스마스': 'christmas', '트리': 'tree', '나무': 'tree', '딱': 'tightly', '붙어': 'pressed together', '끼어': 'stuck',
+      '우주': 'space', '은하수': 'milky way', '행성': 'planet', '신비한': 'mystical', '떠있는': 'floating', '떠 있는': 'floating',
+      '안고': 'holding', '잡고': 'holding', '웃는': 'smiling', '우는': 'crying', '서있는': 'standing', '앉아있는': 'sitting', '누워있는': 'lying',
+      '고양이': 'cat', '강아지': 'dog', '늑대': 'wolf', '여우': 'fox', '토끼': 'rabbit', '악마': 'demon', '천사': 'angel',
+      '검은': 'black', '하얀': 'white', '흰': 'white', '빨간': 'red', '파란': 'blue', '노란': 'yellow', '분홍': 'pink', '은발': 'silver hair', '금발': 'blonde hair', '흑발': 'black hair', '백발': 'white hair',
+      '밤': 'night', '낮': 'day', '노을': 'sunset', '비': 'rain', '숲': 'forest', '바다': 'ocean', '꽃': 'flower', '벚꽃': 'cherry blossoms'
+    };
+
+    const TAG_DATABASE = RAW_DATA.map(([id, name, subs]) => ({
+      id,
+      name,
+      subcategories: subs.map(([sid, sname, str]) => ({
+        id: sid,
+        name: sname,
+        tags: str.split(',').map(pair => {
+          const idx = pair.indexOf('|');
+          return { ko: pair.slice(0, idx), en: pair.slice(idx + 1) };
+        })
+      }))
+    }));
+
+    let state = {
+      activeCategory: TAG_DATABASE[0].id,
+      activeSubCategory: 'all',
+      searchQuery: '',
+      selectedTags: [],
+      sectionColors: {},
+      eyeColors: ['', ''],
+      hairColors: ['', ''],
+      openDropdownId: ''
+    };
+    let toastTimer = null;
+
+    function escapeHTML(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg, duration = 2600) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.remove('show'), duration);
+    }
+
+    function addUniqueTag(en, ko, baseEn = '') {
+      if (!state.selectedTags.some(t => t.en.toLowerCase() === en.toLowerCase())) {
+        state.selectedTags.push({ en, ko, baseEn: baseEn || en, weight: 1.0 });
+        return true;
+      }
+      return false;
+    }
+
+    function buildCustomDropdownHtml(ddId, selectedId, onSelectFnCall) {
+      const isOpen = state.openDropdownId === ddId;
+      const selObj = COLOR_PALETTE.find(c => c.id === selectedId);
+      const labelHtml = selObj
+        ? `<span class="c-dd-dot" style="background:${selObj.hex};"></span><span>${selObj.ko}</span>`
+        : `<span>---</span>`;
+
+      let itemsHtml = `<button type="button" class="c-dd-item ${!selectedId ? 'selected' : ''}" onclick="${onSelectFnCall}(''); event.stopPropagation();">
+        <span class="c-dd-dot" style="background:transparent; border-style:dashed;"></span>
+        <span>---</span>
+      </button>`;
+
+      COLOR_PALETTE.forEach(c => {
+        const isSel = selectedId === c.id;
+        itemsHtml += `<button type="button" class="c-dd-item ${isSel ? 'selected' : ''}" onclick="${onSelectFnCall}('${c.id}'); event.stopPropagation();">
+          <span class="c-dd-dot" style="background:${c.hex};"></span>
+          <span>${c.ko}</span>
+        </button>`;
+      });
+
+      return `<div class="c-dd" onclick="event.stopPropagation();">
+        <button type="button" class="c-dd-btn ${selObj ? 'has-val' : ''} ${isOpen ? 'open' : ''}" onclick="toggleCustomDropdown('${ddId}'); event.stopPropagation();">
+          <span class="c-dd-label">${labelHtml}</span>
+          <span class="c-dd-arrow">▼</span>
+        </button>
+        <div class="c-dd-menu ${isOpen ? 'open' : ''}">${itemsHtml}</div>
+      </div>`;
+    }
+
+    function toggleCustomDropdown(ddId) {
+      state.openDropdownId = state.openDropdownId === ddId ? '' : ddId;
+      renderTagSections();
+    }
+
+    document.addEventListener('click', () => {
+      if (state.openDropdownId) {
+        state.openDropdownId = '';
+        renderTagSections();
+      }
+    });
+
+    function renderSectionColorControl(catId, subId) {
+      if (subId === 'eye_style') {
+        const [e1, e2] = state.eyeColors;
+        const hasAny = e1 || e2;
+        return `<div class="sec-color-wrap">
+          ${buildCustomDropdownHtml('eye_0', e1, 'selectEyeColor0')}
+          ${buildCustomDropdownHtml('eye_1', e2, 'selectEyeColor1')}
+          ${hasAny ? `<button type="button" class="sec-color-clear" onclick="clearEyeColors()">해제</button>` : ''}
+        </div>`;
+      }
+
+      if (subId === 'h_len') {
+        const h1 = state.hairColors[0];
+        return `<div class="sec-color-wrap">
+          ${buildCustomDropdownHtml('hair_0', h1, 'selectHairColor0')}
+          ${h1 ? `<button type="button" class="sec-color-clear" onclick="clearHairColorSlot(0)">해제</button>` : ''}
+        </div>`;
+      }
+
+      if (subId === 'dye') {
+        const h2 = state.hairColors[1];
+        return `<div class="sec-color-wrap">
+          ${buildCustomDropdownHtml('hair_1', h2, 'selectHairColor1')}
+          ${h2 ? `<button type="button" class="sec-color-clear" onclick="clearHairColorSlot(1)">해제</button>` : ''}
+        </div>`;
+      }
+
+      if (catId === 'clothes' || catId === 'parts' || subId === 'kemono') {
+        const cur = state.sectionColors[subId] || '';
+        return `<div class="sec-color-wrap">
+          ${buildCustomDropdownHtml(`sec_${subId}`, cur, `selectSecColor_${subId}`)}
+          ${cur ? `<button type="button" class="sec-color-clear" onclick="onSectionColorSelect('${subId}', '')">해제</button>` : ''}
+        </div>`;
+      }
+
+      return '';
+    }
+
+    TAG_DATABASE.forEach(cat => {
+      cat.subcategories.forEach(sub => {
+        if (cat.id === 'clothes' || cat.id === 'parts' || sub.id === 'kemono') {
+          window[`selectSecColor_${sub.id}`] = (colorId) => onSectionColorSelect(sub.id, colorId);
+        }
+      });
+    });
+    window.selectEyeColor0 = (colorId) => onEyeColorSelect(0, colorId);
+    window.selectEyeColor1 = (colorId) => onEyeColorSelect(1, colorId);
+    window.selectHairColor0 = (colorId) => onHairColorSelect(0, colorId);
+    window.selectHairColor1 = (colorId) => onHairColorSelect(1, colorId);
+
+    function onSectionColorSelect(subId, colorId) {
+      state.sectionColors[subId] = colorId;
+      state.openDropdownId = '';
+      renderTagSections();
+    }
+
+    function onEyeColorSelect(slot, colorId) {
+      state.eyeColors[slot] = colorId;
+      state.openDropdownId = '';
+      const [e1, e2] = state.eyeColors;
+      const c1 = COLOR_PALETTE.find(c => c.id === e1);
+      const c2 = COLOR_PALETTE.find(c => c.id === e2);
+
+      if (c1 && c2 && c1.id !== c2.id) {
+        addUniqueTag('heterochromia', '오드아이');
+        addUniqueTag(c1.eye, `${c1.ko} 눈`);
+        addUniqueTag(c2.eye, `${c2.ko} 눈`);
+      } else if (c1 && !c2) {
+        addUniqueTag(c1.eye, `${c1.ko} 눈`);
+      } else if (!c1 && c2) {
+        addUniqueTag(c2.eye, `${c2.ko} 눈`);
+      }
+      renderTagSections();
+      updateSelectedUI();
+    }
+
+    function clearEyeColors() {
+      state.eyeColors = ['', ''];
+      state.openDropdownId = '';
+      renderTagSections();
+    }
+
+    function onHairColorSelect(slot, colorId) {
+      state.hairColors[slot] = colorId;
+      state.openDropdownId = '';
+      if (slot === 0) {
+        const cObj = COLOR_PALETTE.find(c => c.id === colorId);
+        if (cObj) {
+          addUniqueTag(cObj.hair, `${cObj.ko} 머리`);
+        }
+        updateSelectedUI();
+      }
+      renderTagSections();
+    }
+
+    function clearHairColorSlot(slot) {
+      state.hairColors[slot] = '';
+      state.openDropdownId = '';
+      renderTagSections();
+    }
+
+    function offlineTranslate(koText) {
+      let text = koText.replace(/[.!?~"'()]/g, ' ').trim();
+      const found = [];
+      const keys = Object.keys(FALLBACK_DICT).sort((a, b) => b.length - a.length);
+      keys.forEach(k => {
+        if (text.includes(k)) {
+          found.push(FALLBACK_DICT[k]);
+          text = text.split(k).join(' ');
+        }
+      });
+      return [...new Set(found)].join(' ').trim();
+    }
+
+    async function translateKoreanToEnglish(koText) {
+      const cleanResult = (raw) => String(raw || '')
+        .toLowerCase()
+        .replace(/[.!?"']/g, '')
+        .replace(/^(they|he|she|it|two people|both|the two)\s+(are|is|were|was)\s+/g, '')
+        .replace(/^(wearing|having|feeling|looking|being)\s+(a|an|the)?\s*/g, '')
+        .replace(/^(a|an|the)\s+/g, '')
+        .trim();
+
+      try {
+        const res1 = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=ko&tl=en&dt=t&q=${encodeURIComponent(koText)}`);
+        if (res1.ok) {
+          const data1 = await res1.json();
+          const out1 = cleanResult((data1[0] || []).map(p => p[0]).join(''));
+          if (out1 && /[a-z]/.test(out1)) return out1;
+        }
+      } catch (e) {}
+
+      try {
+        const res2 = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(koText)}&langpair=ko|en`);
+        if (res2.ok) {
+          const data2 = await res2.json();
+          const out2 = cleanResult(data2?.responseData?.translatedText);
+          if (out2 && /[a-z]/.test(out2) && !out2.includes('mymemory')) return out2;
+        }
+      } catch (e) {}
+
+      return offlineTranslate(koText);
+    }
+
+    async function handleSmartSceneSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('smartSceneInput');
+      const runBtn = document.getElementById('smartRunBtn');
+      const sentence = input.value.trim();
+      if (!sentence) return showToast('장면 설명을 먼저 입력해주세요!');
+
+      runBtn.disabled = true;
+      runBtn.textContent = '변환 중...';
+
+      const extracted = new Map();
+      const translatedList = [];
+
+      const phrases = sentence
+        .split(/[,，\n.]+|(?<=있고)|(?<=하며)|(?<=면서)|(?<=있다)/)
+        .map(s => s.trim())
+        .filter(s => s.length >= 2);
+
+      for (const phrase of phrases) {
+        let matchedDanbooru = false;
+        SMART_RULES.forEach(rule => {
+          if (rule.keys.some(k => phrase.includes(k))) {
+            rule.tags.forEach(enTag => {
+              if (!extracted.has(enTag)) extracted.set(enTag, phrase);
+            });
+            matchedDanbooru = true;
+          }
+        });
+
+        const normPhrase = phrase.toLowerCase();
+        let exactDbMatched = false;
+        TAG_DATABASE.forEach(cat => {
+          cat.subcategories.forEach(sub => {
+            sub.tags.forEach(tag => {
+              const cleanKo = tag.ko.replace(/\(.*?\)/g, '').trim().toLowerCase();
+              if (cleanKo === normPhrase) {
+                if (!extracted.has(tag.en)) extracted.set(tag.en, tag.ko);
+                exactDbMatched = true;
+              }
+            });
+          });
+        });
+
+        if (!exactDbMatched) {
+          if (!(matchedDanbooru && phrase.replace(/\s+/g, '').length <= 7)) {
+            const enTranslated = await translateKoreanToEnglish(phrase);
+            if (enTranslated && !extracted.has(enTranslated)) {
+              extracted.set(enTranslated, `번역: ${phrase}`);
+              translatedList.push(`"${phrase}" → ${enTranslated}`);
+            }
+          }
+        }
+      }
+
+      runBtn.disabled = false;
+      runBtn.textContent = '✨ 맞춤 태그 추출';
+
+      if (extracted.size === 0) {
+        return showToast('일치하는 단어를 찾지 못했습니다.');
+      }
+
+      let added = 0;
+      extracted.forEach((ko, en) => {
+        if (addUniqueTag(en, ko)) added++;
+      });
+
+      renderTagSections();
+      updateSelectedUI();
+
+      if (translatedList.length > 0) {
+        showToast(`🌐 자동 영문 변환됨: ${translatedList.join(' / ')}`, 4500);
+      } else {
+        showToast(`✨ ${added}개의 맞춤 태그를 추출해 추가했습니다!`);
+      }
+    }
+
+    function renderCategoryTabs() {
+      document.getElementById('categoryTabs').innerHTML = TAG_DATABASE.map(cat => {
+        const isActive = !state.searchQuery && state.activeCategory === cat.id;
+        return `<button type="button" class="main-tab-btn ${isActive ? 'active' : ''}" onclick="selectCategory('${cat.id}')">${cat.name}</button>`;
+      }).join('');
+    }
+
+    function renderSubCategoryBar() {
+      const subBar = document.getElementById('subCategoryBar');
+      if (state.searchQuery) {
+        subBar.innerHTML = `<span style="font-size:12px; color:#a5b4fc; padding:3px 0;">🔍 "${escapeHTML(state.searchQuery)}" 검색 결과</span>`;
+        return;
+      }
+      const cat = TAG_DATABASE.find(c => c.id === state.activeCategory);
+      if (!cat) return;
+      const total = cat.subcategories.reduce((acc, s) => acc + s.tags.length, 0);
+      let html = `<button type="button" class="sub-tab-btn ${state.activeSubCategory === 'all' ? 'active' : ''}" onclick="selectSubCategory('all')">전체 (${total})</button>`;
+      cat.subcategories.forEach(sub => {
+        html += `<button type="button" class="sub-tab-btn ${state.activeSubCategory === sub.id ? 'active' : ''}" onclick="selectSubCategory('${sub.id}')">${sub.name} (${sub.tags.length})</button>`;
+      });
+      subBar.innerHTML = html;
+    }
+
+    function selectCategory(id) {
+      state.activeCategory = id;
+      state.activeSubCategory = 'all';
+      state.openDropdownId = '';
+      if (state.searchQuery) { clearSearch(); return; }
+      renderCategoryTabs();
+      renderSubCategoryBar();
+      renderTagSections();
+    }
+
+    function selectSubCategory(id) {
+      state.activeSubCategory = id;
+      state.openDropdownId = '';
+      renderSubCategoryBar();
+      renderTagSections();
+    }
+
+    function renderTagSections() {
+      const container = document.getElementById('tagsContainer');
+      const emptyState = document.getElementById('emptySearchState');
+      let list = [];
+
+      if (state.searchQuery) {
+        TAG_DATABASE.forEach(cat => {
+          cat.subcategories.forEach(sub => {
+            const matched = sub.tags.filter(t => t.en.toLowerCase().includes(state.searchQuery) || t.ko.toLowerCase().includes(state.searchQuery));
+            if (matched.length) list.push({ title: `${cat.name} › ${sub.name}`, tags: matched, catId: cat.id, subId: sub.id });
+          });
+        });
+      } else {
+        const cat = TAG_DATABASE.find(c => c.id === state.activeCategory);
+        if (cat) {
+          const subs = state.activeSubCategory === 'all' ? cat.subcategories : cat.subcategories.filter(s => s.id === state.activeSubCategory);
+          subs.forEach(sub => list.push({ title: sub.name, tags: sub.tags, catId: cat.id, subId: sub.id }));
+        }
+      }
+
+      if (!list.length) {
+        container.innerHTML = '';
+        emptyState.style.display = 'block';
+        return;
+      }
+      emptyState.style.display = 'none';
+
+      container.innerHTML = list.map(sec => `
+        <section class="tag-section">
+          <div class="section-header">
+            <div class="section-title-group">
+              <div class="section-title"><span>${sec.title}</span><span class="section-count">(${sec.tags.length})</span></div>
+              ${renderSectionColorControl(sec.catId, sec.subId)}
+            </div>
+          </div>
+          <div class="tags-grid">
+            ${sec.tags.map(tag => {
+              const sel = state.selectedTags.some(item => item.baseEn === tag.en || item.en.toLowerCase() === tag.en.toLowerCase());
+              return `<button type="button" class="tag-btn ${sel ? 'selected' : ''}" data-en="${escapeHTML(tag.en)}" data-ko="${escapeHTML(tag.ko)}" data-cat="${sec.catId}" data-sub="${sec.subId}" onclick="toggleTagFromBtn(this)">
+                <div class="tag-ko-row"><span class="tag-ko">${escapeHTML(tag.ko)}</span>${sel ? '<span class="tag-check">✓</span>' : ''}</div>
+                <span class="tag-en">${escapeHTML(tag.en)}</span>
+              </button>`;
+            }).join('')}
+          </div>
+        </section>
+      `).join('');
+    }
+
+    function toggleTagFromBtn(btn) {
+      const rawEn = btn.getAttribute('data-en');
+      const rawKo = btn.getAttribute('data-ko');
+      const catId = btn.getAttribute('data-cat');
+      const subId = btn.getAttribute('data-sub');
+
+      let finalEn = rawEn;
+      let finalKo = rawKo;
+
+      if (subId === 'dye' && state.hairColors[1]) {
+        const dyeObj = COLOR_PALETTE.find(c => c.id === state.hairColors[1]);
+        if (dyeObj) {
+          finalEn = `${dyeObj.adj} ${rawEn}`;
+          finalKo = `${dyeObj.ko} · ${rawKo}`;
+        }
+      } else if (catId === 'clothes' || catId === 'parts' || subId === 'kemono') {
+        const pickedColor = state.sectionColors[subId] || '';
+        if (pickedColor) {
+          const strippedEn = rawEn.replace(/^(black|white|grey|silver|gold|red|crimson|blue|navy|light blue|green|emerald|purple|pink|brown|beige)\s+/i, '');
+          finalEn = `${pickedColor} ${strippedEn}`;
+          const colorObj = COLOR_PALETTE.find(c => c.id === pickedColor);
+          finalKo = colorObj ? `${colorObj.ko} · ${rawKo}` : rawKo;
+        }
+      }
+
+      const idx = state.selectedTags.findIndex(t => t.en.toLowerCase() === finalEn.toLowerCase());
+      if (idx > -1) {
+        state.selectedTags.splice(idx, 1);
+      } else {
+        state.selectedTags.push({ en: finalEn, ko: finalKo, baseEn: rawEn, weight: 1.0 });
+        if (subId === 'dye' && state.hairColors[1]) {
+          state.hairColors[1] = '';
+        } else if (state.sectionColors[subId]) {
+          state.sectionColors[subId] = '';
+        }
+      }
+
+      renderTagSections();
+      updateSelectedUI();
+    }
+
+    function handleCustomTagSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('customTagInput');
+      const parts = input.value.trim().split(',').map(s => s.trim()).filter(Boolean);
+      if (!parts.length) return;
+      let added = 0;
+      parts.forEach(p => {
+        if (addUniqueTag(p, '직접 입력')) added++;
+      });
+      input.value = '';
+      renderTagSections();
+      updateSelectedUI();
+      showToast(added ? `${added}개 추가됨` : '이미 선택된 태그입니다.');
+    }
+
+    function adjustWeight(i, d) {
+      const item = state.selectedTags[i];
+      if (!item) return;
+      item.weight = Math.min(2.0, Math.max(0.5, Math.round((item.weight + d) * 10) / 10));
+      updateSelectedUI();
+    }
+
+    function moveTag(i, dir) {
+      const t = i + dir;
+      if (t < 0 || t >= state.selectedTags.length) return;
+      [state.selectedTags[i], state.selectedTags[t]] = [state.selectedTags[t], state.selectedTags[i]];
+      updateSelectedUI();
+    }
+
+    function removeSelectedTag(i) {
+      state.selectedTags.splice(i, 1);
+      renderTagSections();
+      updateSelectedUI();
+    }
+
+    function clearAllTags() {
+      state.selectedTags = [];
+      state.sectionColors = {};
+      state.eyeColors = ['', ''];
+      state.hairColors = ['', ''];
+      state.openDropdownId = '';
+      renderTagSections();
+      updateSelectedUI();
+    }
+
+    function applyPreset() {
+      ['intricate details', 'absurdres', 'best quality', 'masterpiece'].forEach(p => {
+        if (!state.selectedTags.some(t => t.en === p)) state.selectedTags.unshift({ en: p, ko: '품질', baseEn: p, weight: 1.0 });
+      });
+      renderTagSections();
+      updateSelectedUI();
+      showToast('기본 고품질 태그 추가됨');
+    }
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      state.searchQuery = '';
+      state.openDropdownId = '';
+      document.getElementById('clearSearchBtn').style.display = 'none';
+      renderCategoryTabs();
+      renderSubCategoryBar();
+      renderTagSections();
+    }
+
+    function updateSelectedUI() {
+      const list = document.getElementById('selectedTagsList');
+      document.getElementById('selectedCountBadge').textContent = `${state.selectedTags.length}개`;
+      if (!state.selectedTags.length) {
+        list.innerHTML = `<span class="empty-chips-msg">위 목록에서 태그를 클릭하거나 문장을 입력하면 이곳에 모입니다.</span>`;
+        updatePromptOutput();
+        return;
+      }
+      list.innerHTML = state.selectedTags.map((item, idx) => {
+        const hasW = item.weight !== 1.0;
+        const label = hasW ? `(${item.en}:${item.weight.toFixed(1)})` : item.en;
+        return `<div class="chip ${hasW ? 'weighted' : ''}">
+          <button type="button" class="chip-mini-btn" onclick="moveTag(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>◀</button>
+          <span class="chip-text">${escapeHTML(label)}</span>
+          <button type="button" class="chip-mini-btn" onclick="adjustWeight(${idx}, -0.1)">-</button>
+          <button type="button" class="chip-mini-btn" onclick="adjustWeight(${idx}, 0.1)">+</button>
+          <button type="button" class="chip-mini-btn" onclick="moveTag(${idx}, 1)" ${idx === state.selectedTags.length - 1 ? 'disabled' : ''}>▶</button>
+          <button type="button" class="chip-del-btn" onclick="removeSelectedTag(${idx})">✕</button>
+        </div>`;
+      }).join('');
+      updatePromptOutput();
+    }
+
+    function updatePromptOutput() {
+      let sep = document.getElementById('separatorSelect').value;
+      if (sep === 'NEWLINE') sep = String.fromCharCode(10);
+      document.getElementById('finalPromptTextarea').value = state.selectedTags.map(item =>
+        item.weight === 1.0 ? item.en : `(${item.en}:${item.weight.toFixed(1)})`
+      ).join(sep);
+    }
+
+    async function copyPromptToClipboard() {
+      const text = document.getElementById('finalPromptTextarea').value;
+      if (!text.trim()) return showToast('먼저 태그를 선택해주세요!');
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return showToast('프롬프트가 복사되었습니다!');
+        }
+      } catch (e) {}
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.style.position = 'fixed';
+      temp.style.left = '-9999px';
+      document.body.appendChild(temp);
+      temp.select();
+      temp.setSelectionRange(0, 999999);
+      const ok = document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast(ok ? '프롬프트가 복사되었습니다!' : '아래 창을 길게 눌러 복사하세요.');
+    }
+
+    function initApp() {
+      let total = 0;
+      TAG_DATABASE.forEach(c => c.subcategories.forEach(s => total += s.tags.length));
+      document.getElementById('totalTagCountBadge').textContent = `${total} TAGS`;
+      renderCategoryTabs();
+      renderSubCategoryBar();
+      renderTagSections();
+      updateSelectedUI();
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value.trim().toLowerCase();
+        state.openDropdownId = '';
+        document.getElementById('clearSearchBtn').style.display = state.searchQuery ? 'block' : 'none';
+        renderCategoryTabs();
+        renderSubCategoryBar();
+        renderTagSections();
+      });
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
